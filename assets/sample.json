@@ -1,0 +1,20 @@
+{
+  "url": "https://sample.invalid/",
+  "name": "Grove Analytics",
+  "sound": { "seed": 1 },
+  "accent": "#8aebc9",
+  "mocks": {
+    "/stats": [
+      ["/blog/design", "7,218", "36%"],
+      ["/", "5,610", "28%"],
+      ["/products", "4,010", "20%"],
+      ["/blog/color", "3,212", "16%"]
+    ]
+  },
+  "scenes": [
+    { "caption": "Track website traffic", "waitFor": "#rows tr:first-child", "seconds": 3 },
+    { "caption": "Compare the past 30 days", "click": "#month", "waitFor": "#month.active", "seconds": 3.5 },
+    { "caption": "Find your blog posts", "fill": "#query", "value": "blog", "focus": "#pages", "zoom": 1.32, "seconds": 3.5 },
+    { "caption": "Open the most-read article", "click": "#rows tr:first-child button", "waitFor": "#detail[open]", "focus": "#detail", "zoom": 1.45, "seconds": 4 }
+  ]
+}

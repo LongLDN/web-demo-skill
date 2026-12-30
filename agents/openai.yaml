@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web Demo"
+  short_description: "Turn a website walkthrough into a polished MP4"
+  default_prompt: "Use $web-demo to make a short product demo of my website and deliver the MP4 and cover image."

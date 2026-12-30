@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Grove Analytics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#122e2a;font:17px Arial,sans-serif}
+header,nav,main,section,article{display:flex;align-items:center}nav,main{max-width:1200px;margin:auto}
+header{background:#10372f;color:white;height:78px}nav{flex:1;gap:40px}nav b{font-size:30px;letter-spacing:-1px;margin-right:32px}
+nav span{color:#b7cdc6}nav strong{color:#92f4cc}i{background:#c4f7d7;border-radius:50%;display:grid;place-items:center;color:#113f35;font-style:normal;font-weight:bold;width:42px;height:42px}
+main{align-items:stretch;flex-direction:column;gap:20px}section{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:34px;letter-spacing:-1.2px}h2{font-size:22px;letter-spacing:-.6px}
+p{color:#647872;line-height:1.5}button,input{border:1px solid #dde4df;border-radius:9px;background:white;padding:11px 18px;color:inherit;font:inherit}
+button{cursor:pointer;font-weight:bold}button.active,dialog button{background:#10372f;color:white}input{width:260px}input:focus{outline:2px solid #36a888}
+article{gap:20px;align-items:stretch}article>div,#pages,dialog{border:1px solid #e2e7e1;border-radius:20px;background:white;padding:24px 30px;box-shadow:0 4px 10px #12382e04}
+#traffic{flex:2}#source{flex:1}#total{font-size:39px;letter-spacing:-1px}em{font-size:16px;color:#167154;background:#d8f8e7;border-radius:30px;padding:6px 12px;font-style:normal;font-weight:bold}
+svg{display:block;width:100%;height:136px;margin:9px 0 6px}small{font-size:15px;color:#60756f}
+#source section{margin-top:22px}aside{margin-top:8px;height:9px;background:#edf1ec;border-radius:20px}aside div{background:#25a783;height:100%;border-radius:20px}
+table{width:100%;border-collapse:collapse;margin-top:11px}td,th{text-align:right;padding:10px 4px;border-bottom:1px solid #e6ebe5}
+tr:last-child td{border:none}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:bold}th{font-size:15px;color:#5e756e}
+td button{padding:0;border:none;color:#087a56}dialog{width:520px;padding:34px}dialog::backdrop{background:#0a302b66}
+dialog p{margin:24px 0}dialog h1{margin-top:14px}dialog section{margin:30px 0}
+</style>
+<header><nav><b>≋ Grove</b><strong>Overview</strong><span>Visitors</span><span>Content</span><span style="margin-left:auto">grove.example</span><i>MA</i></nav></header>
+<main>
+<section style="margin-top:28px"><h1>Website overview</h1><div><button id="week" class="active">7 days</button> <button id="month">30 days</button></div></section>
+<article>
+<div id="traffic">
+<section><p>Visits</p><em id="change">+12.8%</em></section>
+<b id="total">5,218</b>
+<svg viewBox="0 0 700 152" preserveAspectRatio="none">
+<defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#4cd6a7" stop-opacity=".52"/><stop offset="1" stop-color="#4cd6a7" stop-opacity="0"/></linearGradient></defs>
+<path stroke="#dbe6de" stroke-dasharray="5 5" d="M0 20H700M0 65H700M0 110H700M0 151H700"/>
+<path id="area" fill="url(#fill)"/><path id="line" stroke="#139972" stroke-width="4" fill="none" stroke-linejoin="round"/>
+</svg>
+<section><small id="from">Jun 24</small><small>Jun 30</small></section>
+</div>
+<div id="source">
+<h2>Traffic sources</h2>
+<section>Search <b>48%</b></section><aside><div style="width:48%"></div></aside>
+<section>Direct <b>32%</b></section><aside><div style="width:32%;background:#5068d9"></div></aside>
+<section>Social media <b>20%</b></section><aside><div style="width:20%;background:#edaa58"></div></aside>
+</div>
+</article>
+<div id="pages">
+<section><h2>Top pages</h2><input type="search" id="query" placeholder="Filter by path"></section>
+<table><thead><tr><th>Path</th><th>Views</th><th>Share</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+</main>
+<dialog id="detail">
+<em>Page report</em><h1 id="url"></h1>
+<section><div><p>Views</p><h1 id="views"></h1></div><div><p>Traffic share</p><h1 id="share"></h1></div></section>
+<button onclick="detail.close()">Close report</button>
+</dialog>
+<script>
+const el = id => document.getElementById(id);
+let data = [];
+const week = [['/blog/design','1,982','38%'],['/','1,461','28%'],['/products','991','19%'],['/blog/color','784','15%']];
+function show(isMonth) {
+  el('month').classList.toggle('active', isMonth);
+  el('week').classList.toggle('active', !isMonth);
+  el('total').textContent = isMonth ? '20,050' : '5,218';
+  el('change').textContent = isMonth ? '+27.4%' : '+12.8%';
+  el('from').textContent = isMonth ? 'Jun 1' : 'Jun 24';
+  const values = isMonth ? [126,100,93,104,68,85,48,79,93,92,112,105,83,52,62,78,81,63,45,53,34,38,60,70,51,45,24,37,18,4] : [123,76,105,43,67,48,14];
+  const d = 'M' + values.map((v,i) => [700*i/(values.length-1),v].join(' ')).join(' L');
+  el('line').setAttribute('d',d);
+  el('area').setAttribute('d',d+' V152 H0Z');
+  el('rows').replaceChildren();
+  for (const [url,views,share] of isMonth ? data : week) {
+    if (!url.includes(el('query').value)) continue;
+    const row = el('rows').insertRow();
+    for (const value of [url,views,share]) row.insertCell().textContent = value;
+    const button = document.createElement('button');
+    button.textContent = 'View report  →';
+    button.onclick = () => {
+      el('url').textContent = url;
+      el('views').textContent = views;
+      el('share').textContent = share;
+      el('detail').showModal();
+    };
+    row.insertCell().append(button);
+  }
+}
+el('query').oninput = () => show(el('month').classList.contains('active'));
+el('month').onclick = () => show(true);
+el('week').onclick = () => show(false);
+fetch('/stats').then(r => r.json()).then(items => { data=items; show(false); });
+</script>
+</html>

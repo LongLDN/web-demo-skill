@@ -1,0 +1,206 @@
+// Local score and sound design. A seed makes the edit preview and MP4 use the same takes.
+const HZ = 48000;
+const TAU = Math.PI * 2;
+const styles = {
+  technology: { tonic: 50, chords: [3, 0, 5, 4], lead: 'glass', groove: [0, .75, 1.5, 2.5, 3.25], beat: [0, 2, 2.75], pad: .046 },
+  corporate:  { tonic: 53, chords: [0, 4, 3, 5], lead: 'keys', groove: [0, 1, 1.5, 2.75, 3.5], beat: [0, 1.5, 2], pad: .033 },
+  cinematic:  { tonic: 48, chords: [5, 3, 0, 1], lead: 'keys', groove: [0, 1.5, 3], beat: [0], pad: .067 },
+  lofi:       { tonic: 51, chords: [1, 2, 5, 3], lead: 'felt', groove: [0, .58, 1.58, 2, 3.58], beat: [0, 1.58, 2.58], pad: .025 },
+  energetic:  { tonic: 52, chords: [5, 0, 4, 3], lead: 'pulse', groove: [0, .5, 1.25, 1.75, 2, 2.75, 3.5], beat: [0, 1, 2, 3], pad: .035 }
+};
+
+function random(seed) {
+  let n = seed >>> 0;
+  return () => {
+    n = (Math.imul(1664525, n) + 1013904223) >>> 0;
+    return n / 4294967296;
+  };
+}
+
+function score(plan, seconds, add) {
+  const { music, seed, musicVolume } = plan.sound;
+  const preset = styles[music];
+  if (!preset || !musicVolume) return;
+  const rnd = random(Math.imul(seed, 0x9e3779b1) ^ 0x51e21);
+  const beat = 60 / plan.bpm;
+  const gain = musicVolume / 100 * 1.32;
+  const soft = music === 'lofi', wide = music === 'cinematic', fast = music === 'energetic';
+  const scale = [0, 2, 4, 5, 7, 9, 11];
+  const pitch = i => preset.tonic + scale[i % 7] + 12 * Math.floor(i / 7);
+  const motif = preset.groove.map(() => Math.floor(rnd() * 4));
+  function play(kind, pos, note, length, level, pan = 0) {
+    add(kind, pos * beat, note, length * beat, level * gain, pan, true);
+  }
+  const end = plan.duration / beat;
+  const resolve = Math.floor(end - 1.35);
+  for (let bar = 0; bar * 4 < Math.min(seconds / beat, resolve); bar++) {
+    const start = bar * 4;
+    const degree = preset.chords[bar % 4];
+    const triad = [0, 2, 4, 6].map(n => pitch(degree + n));
+    const bass = triad[0] - 12;
+    const calm = bar % 8 === 6;
+    const chords = triad.map(n => n < 56 ? n + 12 : n);
+    chords.forEach((n, i) => {
+      play('pad', start, n, 4.55, preset.pad, [-.6, .48, -.3, .65][i]);
+      if (soft || music === 'corporate') {
+        play('felt', start + i * .022, n, 2.4, .084, (i - 1) * .26);
+        if (start + 2.5 < resolve) play('felt', start + 2.5 + i * .015, n, 1.35, .047, (1 - i) * .3);
+      }
+    });
+    for (const b of (wide ? [0] : fast ? [.5, 1.5, 2.5, 3.5] : [0, 1.5, 2.75])) {
+      if (start + b < resolve) play('bass', start + b, bass, wide ? 3.9 : fast ? .5 : 1.25, fast ? .21 : .175);
+    }
+    preset.groove.forEach((offset, i) => {
+      const pos = start + offset;
+      if (pos >= resolve || (calm && i % 2) || (i > 1 && rnd() < .14)) return;
+      const n = triad[(motif[i] + (bar % 2 && i === 2 ? 1 : 0)) % 4];
+      const note = n + (n < 60 ? 12 : 0) + (i === 0 && bar % 4 === 3 ? 12 : 0);
+      const velocity = (.135 + (i === 0 ? .035 : 0)) * (.9 + .2 * rnd());
+      play(preset.lead, pos, note, wide ? 2.7 : 1.36, velocity, (rnd() - .5) * .6);
+      play(preset.lead, pos + .75, note, 1.5, velocity * .22, i % 2 ? -.66 : .66);
+    });
+    if (calm) continue;
+    for (const b of preset.beat) {
+      if (start + b < resolve) play('kick', start + b, 0, .58, wide ? .16 : .33);
+    }
+    if (wide) continue;
+    for (const b of [1, 3]) {
+      if (start + b < resolve) play('snare', start + b + (soft ? .035 : 0), 0, .34, soft ? .09 : .13, -.08);
+    }
+    for (let h = 0; h < 8; h++) {
+      const pos = start + h / 2 + (soft && h % 2 ? .085 : 0);
+      if (pos < resolve) play('hat', pos, h % 3, .15, (h % 2 ? .067 : .027) * (.85 + rnd() * .25), h % 2 ? -.22 : .24);
+    }
+  }
+  if (resolve >= 0 && resolve * beat < seconds) {
+    for (const [i, n] of [0, 4, 7, 9, 14].entries()) {
+      play('keys', resolve + i * .032, preset.tonic + n, 2.6, .09, (i - 2) * .23);
+    }
+    play('bass', resolve, preset.tonic - 12, 1.9, .13);
+  }
+}
+
+function effects(plan, add) {
+  const gain = plan.sound.sfxVolume / 100;
+  const root = styles[plan.sound.music]?.tonic ?? 50;
+  for (const [i, cue] of plan.cues.entries()) {
+    const t = cue.frame / plan.fps;
+    if (cue.type === 'whoosh') {
+      add('sweep', t - .22, i % 3, .42, gain * .14, -.25);
+      add('sweep', t - .16, (i + 1) % 3, .33, gain * .10, .36);
+    } else if (cue.type === 'ping') {
+      add('glass', t, root + 19, .61, gain * .19, -.15);
+      add('glass', t + .085, root + 24, .72, gain * .22, .21);
+    } else if (cue.type === 'click') {
+      add('click', t, 0, .046, gain * .53, cue.pan);
+      add('click', t + .051, 2, .033, gain * .23, cue.pan);
+    } else if (cue.type === 'key') {
+      add('key', t, i % 5, .049, gain * .34, cue.pan);
+    }
+  }
+}
+
+// Mono voices are reused across notes with the same pitch and duration.
+function voice(kind, note, length) {
+  const sample = new Float32Array(Math.ceil(length * HZ));
+  const omega = TAU * 440 * 2 ** ((note - 69) / 12);
+  const rng = random(742 + note * 139);
+  const sin = Math.sin, exp = Math.exp;
+  let lp = 0, slow = 0, last = 0;
+  for (let i = 0; i < sample.length; i++) {
+    const t = i / HZ, u = t / length, p = omega * t;
+    let value;
+    switch (kind) {
+      case 'bass':
+        value = (.82 * sin(p) + .18 * sin(2 * p) + .07 * sin(3 * p)) * (1 - exp(-82 * t)) * exp(-1.4 * u);
+        break;
+      case 'pad':
+        value = (.5 * sin(.997 * p) + .45 * sin(1.003 * p) + .16 * sin(2 * p)) * sin(Math.PI * u) ** .75;
+        break;
+      case 'keys':
+      case 'felt':
+      case 'glass':
+      case 'pulse': {
+        const bright = kind === 'glass', muted = kind === 'felt';
+        const a = sin(p + (bright ? 1.5 : .36) * exp(-14 * t) * sin(2.01 * p));
+        const b = .27 * sin(2.002 * p) + .13 * sin(3.01 * p) + .06 * sin(5 * p);
+        const body = kind === 'pulse' ? .82 * Math.tanh(1.3 * (a + b)) : a + b * exp(-(muted ? 32 : 6) * t);
+        value = body * (1 - exp(-(muted ? 90 : 420) * t)) * exp(-(muted ? 4.2 : 5.3) * u);
+        break;
+      }
+      case 'kick':
+        value = sin(TAU * (49 * t + 2.5 * (1 - exp(-56 * t)))) * exp(-13 * t);
+        break;
+      default: {
+        const n = rng() * 2 - 1;
+        lp += (n - lp) * (kind === 'sweep' ? .045 + .26 * sin(Math.PI * u) ** 3 : .45);
+        slow += (lp - slow) * .065;
+        if (kind === 'snare') value = ((lp - slow) * 1.7 + .65 * sin(1190 * t) * exp(-37 * t)) * exp(-22 * t);
+        if (kind === 'hat') value = (n - last) * .6 * exp(-65 * t);
+        if (kind === 'sweep') value = (lp - slow) * sin(Math.PI * u) ** 2;
+        if (kind === 'click') value = (lp + .54 * sin((11600 + note * 1670) * t) + .36 * sin(3340 * t)) * exp(-159 * t);
+        if (kind === 'key') value = (lp - slow + .59 * sin((1890 + 178 * note) * t) + .27 * sin(5100 * t)) * exp(-107 * t);
+        last = n;
+      }
+    }
+    sample[i] = value * Math.min(1, i / 28, (sample.length - 1 - i) / Math.min(620, sample.length * .12));
+  }
+  return sample;
+}
+
+// Damped, cross-fed reflections add width to the instruments without smearing UI sounds.
+function room(style) {
+  const wet = style === 'cinematic' ? .26 : style === 'energetic' ? .09 : .15;
+  const left = new Float32Array(2111), right = new Float32Array(2749);
+  let l = 0, r = 0, a = 0, b = 0;
+  return samples => {
+    for (let i = 0; i < samples.length; i += 2) {
+      a += .31 * (left[l] - a);
+      b += .31 * (right[r] - b);
+      left[l] = samples[i] + .38 * b;
+      right[r] = samples[i + 1] + .38 * a;
+      samples[i] += wet * a;
+      samples[i + 1] += wet * b;
+      l = (l + 1) % left.length;
+      r = (r + 1) % right.length;
+    }
+  };
+}
+
+// Render in blocks. Memory for voices and active events is independent of video duration.
+function mixer(plan, seconds) {
+  const queue = [], cache = new Map();
+  const reflect = styles[plan.sound.music] ? room(plan.sound.music) : null;
+  function add(kind, time, note, length, gain, pan, music = false) {
+    if (time >= seconds || !gain) return;
+    const id = [kind, note, length].join(':');
+    if (!cache.has(id)) cache.set(id, voice(kind, note, length));
+    const sample = cache.get(id);
+    const start = Math.round(time * HZ);
+    queue.push({ start, end: start + sample.length, sample, music,
+      l: gain * Math.sqrt(1 - pan), r: gain * Math.sqrt(1 + pan) });
+  }
+  score(plan, seconds, add);
+  effects(plan, add);
+  queue.sort((a, b) => a.start - b.start);
+  let next = 0, active = [];
+  return (start, frames, track) => {
+    const stop = start + frames;
+    const fx = new Float32Array(frames * 2);
+    while (next < queue.length && queue[next].start < stop) active.push(queue[next++]);
+    for (const event of active) {
+      const buffer = event.music ? track : fx;
+      const limit = Math.min(stop, event.end);
+      for (let i = Math.max(start, event.start); i < limit; i++) {
+        const at = (i - start) * 2, v = event.sample[i - event.start];
+        buffer[at] += v * event.l;
+        buffer[at + 1] += v * event.r;
+      }
+    }
+    active = active.filter(e => e.end > stop);
+    if (reflect) reflect(track);
+    return fx;
+  };
+}
+
+module.exports = { HZ, mixer };
