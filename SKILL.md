@@ -1,31 +1,24 @@
 ---
 name: web-demo
-description: "Create or re-render an MP4 product walkthrough of a live or local website using Playwright screenshots, animated cursor movements, captions, zooms and a cover. Use for website demos, app feature tours and video demo web requests."
+description: "Turn a website or local app into a captioned MP4 product demo with Playwright captures, camera moves, cursor interactions, offline music and a cover. Use for website walkthroughs, feature tours, scripted product videos, and re-rendering a saved Web Demo take."
 ---
 
 # Web Demo
 
-Run the bundled Node CLI directly from the project directory. Resolve `<skill>` to the folder containing this SKILL.md. Keep scenarios and output in the user’s working project, outside the skill. Deliver the actual video and cover when requested.
+Use the local Node CLI. Resolve `<skill>` to this directory. Keep scenarios, project-specific fixtures and output in the user's project, outside the installed skill.
 
-## Plan the walkthrough
+## Plan the story
 
-- Identify the URL, intended audience and outcome. If only a repository is available, inspect its startup commands, start the app locally when feasible and stop only services you started. Use a URL tour for an overview. For a task demo, inspect actual components or rendered controls and build a short JSON scenario using stable, unique selectors.
-- Use an isolated demo account or local mock responses. The browser starts with a fresh profile. Avoid recording real personal data. Mask sensitive regions and check page titles, headings, before-action shots and captions separately. Only exercise authorized actions. A preview still executes all scripted browser actions. Unmatched API requests reach the real site.
-- Write captions in the requested language. Allocate more time for results. Match a requested length by summing scene seconds, including the first and last views. The renderer animates stills and cursor positions. If continuous motion or live audio is central, explain that limitation before choosing a capture method.
+- Identify the product, viewer and useful outcome. When given a repository, inspect its startup instructions and run the app locally when feasible. Stop services you started after capture.
+- For an overview use a URL. For a task flow inspect controls, choose unique selectors and write a JSON scenario. Read [Scenario reference](references/scenarios.md) for actions, timing, camera, masking, appearance and audio. See [the offline example](assets/sample.json).
+- Use a demo account or isolated fixtures. A preview executes browser actions and unmatched API requests reach the site. Check authorization before side effects. Mask sensitive content throughout the flow. Review titles, captions and all intermediate shots as well as final images. The output can expose text even if the timeline omits the original input value.
+- Match the requested duration including intro and outro. Write captions in the requested language. Focus each chapter on one outcome. Use `steps` for a sequence, `type` for progressive input and `fill` for instant entry. Leave time for the viewer to read results. Try a `spotlight` to keep the source visible beside a small result. Prefer `focus` for whole forms or question panels. Use `camera` when a shot needs more than one framing.
+- For a branded demo consider an unframed `intro`, numbered feature scenes, a short `outro` and `soft-tech` music. Match the user's audio preferences. The renderer animates still images. Explain the limitation if continuous live motion, voice or page audio is important.
 
-## Capture and export
+## Capture, review and deliver
 
-1. Check Node 20+, Chrome or Edge, and dependencies. If absent, install only the skill dependencies with `npm --prefix "<skill>" ci --no-audit --no-fund`. Set `WEB_DEMO_BROWSER` to a Chromium executable when necessary.
-2. Run from the project folder with a new output path. For a quick tour use `node "<skill>/scripts/cli.cjs" "http://localhost:5173" --out demo-take --preview`. For a scripted tour replace the URL with the scenario JSON path.
-3. Review `preview.jpg` and relevant `shots/*.png` for missing assets, clipped controls, sensitive information or login screens. Fix selectors, masks or waits and recapture to a new directory if needed. For caption, timing, accent or zoom changes edit `timeline.json` in the take instead. The center is an [x,y] pair normalized from 0 to 1.
-4. Run `node "<skill>/scripts/cli.cjs" --render demo-take` to reuse the images offline. This refreshes outputs in the take. The local renderer includes instrumental music and effects by default. Use `--silent` to omit audio, `--music off --sfx-volume 55` for effects only, or `--audio "local-file.wav"` for an authorized WAV or MP3. Reselect custom audio on subsequent renders. For offline generated music choose `--music technology`, `corporate`, `cinematic`, `lofi` or `energetic`. Use `--seed 42` to repeat a variation, set `--music-volume` and `--sfx-volume` from 0 to 100, and optionally use `--beat-sync` to move scene cuts while preserving total duration.
-5. Verify `quality.json` against the request, inspect representative frames, and link `demo.mp4` and `cover.jpg`. Note any simulated data or important omissions. Keep captures local unless sharing is requested.
-
-## Scenario format
-
-Run `node "<skill>/scripts/cli.cjs" --sample` for the bundled offline walkthrough. See [the scenario guide](docs/scenarios.md) and [assets/sample.json](assets/sample.json) for examples. Its offline origin is provided only by `--sample`. Replace the URL, selectors and data for a real project.
-
-- Root fields are `url`, optional `name`, `accent` (#RRGGBB), `fps` (24/30/60), `masks` (CSS selectors), `mocks` (same-origin pathname to JSON response for all methods, ignoring query), and `scenes`. Omit scenes to tour headings without clicks.
-- Each scene needs a short `caption` and may set `seconds` (1.5–60). Supply at most one action — `click`, `hover`, `scroll` to a selector, `fill` with `value`, `press` with `key`, or `goto` a same-origin URL. Actions run in order on one page.
-- Set `waitFor` to one visible result selector after the action. Use `delay` in milliseconds for additional settling. Set `focus` to the selector of the result and `zoom` to 1–2.5. The renderer limits zoom for large targets. Set `name` explicitly if the page title contains private data.
-- Example scene — `{"caption":"Compare results","click":"#compare","waitFor":"#results","focus":"#results","seconds":4}`.
+1. Check Node 20+, Chrome or Edge and installed dependencies. When needed run `npm --prefix "<skill>" ci --no-audit --no-fund`. For another Chromium executable set `WEB_DEMO_BROWSER`.
+2. From the project run `node "<skill>/scripts/cli.cjs" story.json --out demo-take --preview`. Substitute a URL for the JSON path to tour headings, or `--sample` to test the bundled site offline. Use a new output directory for each capture.
+3. Inspect `preview.jpg`, relevant `shots/*.png` and printed warnings. Correct clipped labels, loading states and cursor contacts. For action, selector or mask changes recapture. To change timing, camera, theme, captions or sound edit `timeline.json` and repeat `node "<skill>/scripts/cli.cjs" --render demo-take --preview`. No browser is needed for a saved take.
+4. Export with `node "<skill>/scripts/cli.cjs" --render demo-take`. Use `--music soft-tech --seed 17 --beat-sync` for a quiet opening and gradual build, `--silent` for no sound, or `--audio "track.wav"` for a permitted local file. Supply a custom file again when re-rendering. Other options are listed by `--help`.
+5. Verify duration, frame count, codecs and warnings in `quality.json`. Inspect representative decoded frames, especially during interaction and after camera moves. Deliver links to `demo.mp4` and `cover.jpg` and disclose simulated data or important omissions. Keep files local unless sharing is requested.

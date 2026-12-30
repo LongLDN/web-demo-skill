@@ -29,7 +29,9 @@ async function render(movie, dir, { preview, audio, progress = () => {} }) {
   const plan = schedule(movie);
   const { fps, lengths } = plan;
   const scenes = movie.scenes.map((s, i) => ({ ...s, seconds: lengths[i] / fps }));
-  const { surface, draw } = stage({ ...movie, scenes }, dir);
+  const { surface, draw, warnings } = stage({ ...movie, scenes }, dir, plan);
+  for (const warning of warnings) console.warn('Check ' + warning);
+  plan.warnings = warnings;
   const output = name => path.join(dir, name);
   const columns = Math.min(scenes.length, 2);
   // An odd set uses a full-width first shot above the paired rows.
@@ -84,6 +86,7 @@ async function encode(plan, audio, surface, draw, progress, output) {
     check(code === 0 && !pipeError, 'FFmpeg failed. Check the audio file and free disk space.');
   }
   const report = verify(tmp, fps, count, audio);
+  report.warnings = plan.warnings;
   report.mix = { ...plan.sound, bpm: plan.bpm, cuts: plan.cuts, cues: plan.cues };
   fs.renameSync(tmp, output('demo.mp4'));
   fs.writeFileSync(output('quality.json'), JSON.stringify(report, null, 2) + '\n');

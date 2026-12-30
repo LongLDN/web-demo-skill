@@ -1,8 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { soundOptions } = require('./timing.cjs');
+const { soundOptions, contact } = require('./timing.cjs');
 
-const actions = ['click', 'fill', 'press', 'hover', 'scroll', 'goto'];
+const actions = ['click', 'fill', 'type', 'press', 'hover', 'scroll', 'goto'];
 const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = v => typeof v === 'string' && v.trim().length > 0;
 function check(ok, message) {
@@ -24,6 +24,7 @@ function webURL(input, base) {
   return url.href;
 }
 function validateStyle(obj) {
+  check(['midnight', 'paper', 'aurora'].includes(obj.theme ?? 'midnight'), 'Unknown theme');
   if (obj.name !== undefined) check(isText(obj.name), 'name must be nonempty');
   check(typeof obj.accent === 'string' && /^#[0-9a-f]{6}$/i.test(obj.accent), 'accent must be a six-digit hex color, e.g. #64e7cd');
   check([24, 30, 60].includes(obj.fps), 'fps must be 24, 30 or 60');
@@ -34,7 +35,7 @@ function validateScene(scene, label) {
   if (scene.zoom !== undefined) range(scene.zoom, 1, 2.5, label + ' zoom');
 }
 function validatePlan(obj) {
-  only(obj, ['url', 'name', 'fps', 'accent', 'masks', 'mocks', 'scenes', 'sound'], 'Scenario');
+  only(obj, ['url', 'name', 'fps', 'accent', 'masks', 'mocks', 'scenes', 'sound', 'theme'], 'Scenario');
   const plan = { fps: 30, accent: '#68e0c1', masks: [], mocks: {}, ...obj };
   plan.url = webURL(plan.url);
   const explicitSeed = plan.sound?.seed !== undefined;
@@ -47,18 +48,69 @@ function validatePlan(obj) {
   check(Array.isArray(plan.scenes) && plan.scenes.length, 'scenes must be a nonempty array');
   for (const [i, s] of plan.scenes.entries()) {
     const label = 'Scene ' + (i + 1);
-    only(s, ['caption', 'seconds', 'zoom', 'focus', 'waitFor', 'delay', 'value', 'key', ...actions], label);
+    only(s, ['caption', 'kind', 'subtitle', 'seconds', 'steps', 'camera', 'transition', ...stepFields], label);
     validateScene(s, label);
-    check(actions.filter(a => a in s).length <= 1, label + ' allows one action');
-    for (const k of [...actions, 'waitFor', 'focus']) {
-      if (k in s) check(isText(s[k]), label + ' needs a nonempty ' + k);
+    validateLayout(s, label);
+    if (s.steps) {
+      check(!stepFields.some(k => k in s), label + ' put actions and focus inside steps');
     }
-    if ('goto' in s) webURL(s.goto, plan.url);
-    if ('delay' in s) range(s.delay, 0, 30000, label + ' delay');
-    if ('fill' in s || 'value' in s) check(s.fill && typeof s.value === 'string', label + ' needs fill and value');
-    if ('press' in s || 'key' in s) check(s.press && isText(s.key), label + ' needs press and key');
+    if (s.kind === 'outro') {
+      check(!('steps' in s || 'camera' in s || stepFields.some(k => k in s)), label + ' outro is a title card');
+      continue;
+    }
+    for (const [j, step] of (s.steps ?? [s]).entries()) {
+      const where = label + ' step ' + (j + 1);
+      if (s.steps) only(step, stepFields, where);
+      check(actions.filter(a => a in step).length <= 1, where + ' allows one action');
+      for (const k of [...actions, 'focus', 'spotlight', 'waitFor']) {
+        if (k in step) check(isText(step[k]), where + ' needs a nonempty ' + k);
+      }
+      check(!(step.spotlight && step.focus), where + ' choose focus or spotlight');
+      if ('goto' in step) webURL(step.goto, plan.url);
+      if ('delay' in step) range(step.delay, 0, 30000, where + ' delay');
+      if ('fill' in step || 'type' in step || 'value' in step) {
+        check((step.fill || step.type) && typeof step.value === 'string', where + ' needs type or fill and value');
+        if (step.type) check(step.value.length > 0, where + ' needs text to type');
+      }
+      if ('press' in step || 'key' in step) check(step.press && isText(step.key), where + ' needs press and key');
+    }
   }
   return plan;
+}
+
+const stepFields = [...actions, 'zoom', 'focus', 'spotlight', 'waitFor', 'delay', 'value', 'key', 'at', 'confirm'];
+function coords(pair, label) {
+  check(Array.isArray(pair) && pair.length === 2, label + ' needs a coordinate pair');
+  pair.forEach(n => range(n, 0, 1, label + ' coordinate'));
+}
+function validateLayout(s, label) {
+  check(['intro','walkthrough','feature','outro'].includes(s.kind ?? 'walkthrough'), label + ' invalid kind');
+  if (s.kind === 'outro') check(s.caption.split('\n').length <= 2, label + ' outro accepts one or two lines');
+  if ('subtitle' in s) check(isText(s.subtitle) && s.kind === 'outro', label + ' subtitle requires an outro');
+  if ('transition' in s) check(['cut','fade','sweep'].includes(s.transition), label + ' invalid transition');
+  if ('camera' in s) {
+    check(Array.isArray(s.camera) && s.camera.length, label + ' needs camera keyframes');
+    let prev = -1;
+    for (const frame of s.camera) {
+      only(frame, ['at','center','zoom'], label + ' camera');
+      coords(frame.center, label);
+      range(frame.zoom, 1, 2.5, label + ' camera zoom');
+      range(frame.at, 0, 1, label + ' camera time');
+      check(frame.at > prev, label + ' camera times must increase');
+      prev = frame.at;
+    }
+  }
+  if ('steps' in s) check(Array.isArray(s.steps) && s.steps.length && s.steps.every(isObject), label + ' needs steps');
+  const steps = s.steps ?? [s];
+  let prev = -1;
+  for (const [j, step] of steps.entries()) {
+    if ('zoom' in step) range(step.zoom, 1, 2.5, label + ' zoom');
+    if ('confirm' in step) check(typeof step.confirm === 'boolean', label + ' confirm must be boolean');
+    const at = contact(step, j, steps.length);
+    range(at, .01, .98, label + ' action time');
+    check(at > prev, label + ' action times must increase');
+    prev = at;
+  }
 }
 
 function loadJSON(file) {
@@ -68,19 +120,35 @@ function readTimeline(dir) {
   const movie = loadJSON(path.join(dir, 'timeline.json'));
   validateStyle(movie);
   movie.sound = soundOptions(movie.sound);
-  check(movie.version === 1 && isText(movie.name) && Array.isArray(movie.scenes) && movie.scenes.length, 'Invalid timeline');
+  check([1, 2].includes(movie.version) && isText(movie.name) && Array.isArray(movie.scenes) && movie.scenes.length, 'Invalid timeline');
   for (const [i, s] of movie.scenes.entries()) {
     const label = 'Scene ' + (i + 1);
     validateScene(s, label);
-    if (s.keys !== undefined) check(Number.isInteger(s.keys) && s.keys >= 0 && s.keys <= 7, label + ' invalid key count');
+    validateLayout(s, label);
     range(s.seconds, 1.5, 60, label + ' seconds');
-    range(s.zoom, 1, 2.5, label + ' zoom');
-    for (const pair of [s.center, ...(s.pointer ? [s.pointer] : [])]) {
-      check(Array.isArray(pair) && pair.length === 2, label + ' needs a coordinate pair');
-      pair.forEach(n => range(n, 0, 1, label + ' coordinate'));
+    if (s.kind === 'outro') {
+      check(!s.steps && !s.camera, label + ' outro cannot have camera or steps');
+      continue;
     }
-    for (const id of [s.shot, ...(s.before ? [s.before] : [])]) {
-      check(Number.isSafeInteger(id) && id > 0 && fs.existsSync(shotPath(dir, id)), label + ' missing capture ' + id);
+    for (const step of s.steps ?? [s]) {
+      if (step.keys !== undefined) check(Number.isInteger(step.keys) && step.keys >= 0 && step.keys <= 7, label + ' invalid key count');
+      range(step.zoom, 1, 2.5, label + ' zoom');
+      coords(step.center, label);
+      if ('pointer' in step) coords(step.pointer, label);
+      for (const area of [step.region, step.target]) {
+        if (area === undefined) continue;
+        check(Array.isArray(area) && area.length === 4, label + ' invalid area');
+        const [x, y, w, h] = area;
+        coords([x,y], label);
+        range(w, .0001, 1 - x + 1e-8, label + ' width');
+        range(h, .0001, 1 - y + 1e-8, label + ' height');
+      }
+      if ('typing' in step) check(Array.isArray(step.typing) && step.typing.length > 0 && step.typing.length <= 32, label + ' invalid typing');
+      const ids = [step.shot, ...(step.typing || [])];
+      if ('before' in step) ids.push(step.before);
+      for (const id of ids) {
+        check(Number.isSafeInteger(id) && id > 0 && fs.existsSync(shotPath(dir, id)), label + ' missing capture ' + id);
+      }
     }
   }
   return movie;

@@ -6,7 +6,7 @@ const { check, loadJSON, validatePlan, validateStyle, readTimeline } = require('
 const { soundOptions } = require('./timing.cjs');
 
 const help = [
-  'Web Demo  |  Codex skill  |  Node 20+ and Chrome or Edge',
+  'Web Demo 2.0  |  Codex skill  |  Node 20+ and Chrome or Edge',
   '  npm start -- "http://localhost:5173"    Tour the page without clicking',
   '  npm start -- story.json                 Follow a scenario',
   '  npm run sample                          Try an offline example',
@@ -16,7 +16,7 @@ const help = [
   '  --out DIR        New capture directory (default web-demo-output, then -2, -3, ...)',
   '  --name TEXT      Product name',
   '  --fps N          24, 30 (default) or 60',
-  '  --music STYLE    technology (default), corporate, cinematic, lofi, energetic or off',
+  '  --music STYLE    soft-tech, technology (default), corporate, cinematic, lofi, energetic or off',
   '  --seed N         Repeatable variation, 1 to 2147483647',
   '  --beat-sync      Align cuts to generated beats without changing total frames',
   '  --music-volume N Music level 0–100 (default 65)',

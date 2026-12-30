@@ -43,14 +43,17 @@ test('offline scenario captures interactions and keeps the focused table inside 
   const plan = validatePlan(loadJSON(path.join(__dirname, '../assets/sample.json')));
   await capture(plan, dir, true);
   const movie = readTimeline(dir);
-  assert.equal(movie.scenes.length, 4);
+  assert.equal(movie.scenes.length, 5);
   assert.ok(movie.scenes[1].pointer[0] > .7);
   assert.ok(movie.scenes[2].zoom > 1 && movie.scenes[2].zoom < 1.2);
-  assert.equal(movie.scenes[3].zoom, 1.45);
-  assert.equal(movie.scenes[3].shot, 7);
-  assert.equal(movie.scenes[2].action, 'fill');
-  assert.equal(movie.scenes[2].keys, 4);
+  assert.equal(movie.scenes[3].zoom, 1);
+  assert.equal(movie.scenes[3].shot, 10);
+  assert.equal(movie.scenes[2].action, 'type');
+  assert.equal(movie.scenes[2].typing.length, 4);
   assert.equal(movie.scenes[3].confirm, true);
+  assert.ok(movie.scenes[3].region[2] > .25);
+  assert.equal(movie.scenes[4].kind, 'outro');
+  assert.ok(!movie.scenes[4].shot);
   const raw = fs.readFileSync(path.join(dir, 'timeline.json'), 'utf8');
   assert.ok(!raw.includes('/stats') && !raw.includes('sample.invalid'));
   movie.scenes[0].shot = '../bad-path';
@@ -125,11 +128,12 @@ test('skill CLI previews a sample and renders a revised take offline from the pr
 
   await run(['--render', 'My Demo', '--fps', '24'], { ...process.env, WEB_DEMO_BROWSER: 'absent' });
   const report = loadJSON(path.join(dir, 'quality.json'));
-  assert.equal(report.frames, 144);
+  assert.equal(report.frames, movie.scenes.length * 36);
   assert.equal(report.audio, 'aac');
+  assert.equal(report.mix.music, 'soft-tech');
   assert.equal(report.mix.bpm, 90);
   assert.equal(report.mix.seed, 42);
-  assert.ok(report.mix.cues.some(cue => cue.type === 'key'));
+  assert.equal(report.mix.cues.filter(cue => cue.type === 'key').length, movie.scenes[2].typing.length);
   assert.ok(report.mix.cues.some(cue => cue.type === 'click'));
   assert.equal(readTimeline(dir).scenes[0].caption, 'Kiểm tra dữ liệu');
   assert.deepEqual(fs.readdirSync(root), ['My Demo']);

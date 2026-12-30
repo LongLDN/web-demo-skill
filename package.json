@@ -1,18 +1,18 @@
 {
-  "name": "web-demo",
-  "version": "1.1.0",
-  "description": "A Codex skill for creating MP4 website demos with animated walkthroughs, offline music and sound effects",
+  "name": "web-demo-skill",
+  "version": "2.0.0",
+  "description": "A Codex skill and CLI for local website walkthroughs with camera moves, spotlight effects and offline sound",
   "license": "MIT",
   "keywords": ["website", "demo", "video", "playwright", "ffmpeg", "codex-skill"],
   "bin": { "web-demo": "./scripts/cli.cjs" },
-  "files": ["scripts", "assets", "docs", "agents", "SKILL.md", "README.vi.md", "CONTRIBUTING.md"],
+  "files": ["scripts", "assets", "references", "agents", "SKILL.md", "README.vi.md", "CONTRIBUTING.md", "docs/preview.jpg"],
   "private": true,
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node scripts/cli.cjs",
     "browser:install": "playwright-core install chromium",
     "sample": "node scripts/cli.cjs --sample",
-    "test": "node --test tests/web-demo.test.cjs tests/audio.test.cjs"
+    "test": "node --test tests/web-demo.test.cjs tests/audio.test.cjs tests/director.test.cjs"
   },
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "1.1.0",

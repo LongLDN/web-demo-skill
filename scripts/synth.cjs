@@ -2,6 +2,7 @@
 const HZ = 48000;
 const TAU = Math.PI * 2;
 const styles = {
+  'soft-tech': { tonic: 53 },
   technology: { tonic: 50, chords: [3, 0, 5, 4], lead: 'glass', groove: [0, .75, 1.5, 2.5, 3.25], beat: [0, 2, 2.75], pad: .046 },
   corporate:  { tonic: 53, chords: [0, 4, 3, 5], lead: 'keys', groove: [0, 1, 1.5, 2.75, 3.5], beat: [0, 1.5, 2], pad: .033 },
   cinematic:  { tonic: 48, chords: [5, 3, 0, 1], lead: 'keys', groove: [0, 1.5, 3], beat: [0], pad: .067 },
@@ -17,7 +18,64 @@ function random(seed) {
   };
 }
 
+// Start with spacious felt keys. Introduce the low pulse gradually and resolve before the end card.
+function softTech(plan, seconds, add) {
+  const beat = 60 / plan.bpm;
+  const rnd = random(plan.sound.seed ^ 0x5ee123);
+  const gain = plan.sound.musicVolume / 100;
+  const root = styles['soft-tech'].tonic;
+  const bars = [[0,4,7,11],[5,9,12,16],[9,12,16,19],[7,11,14,21]];
+  const answer = Array.from({length:4},()=>Math.floor(rnd()*3));
+  const end = plan.duration / beat;
+  const cadence = Math.max(.25,Math.floor(end - Math.min(4,end*.18)));
+  function play(kind, pos, pitch, beats, level, pan=0) {
+    const time = pos * beat;
+    if (time >= seconds) return;
+    add(kind,time,root+pitch,beats*beat,level*gain,pan,true);
+  }
+  for(let b=0; b*4<Math.min(seconds/beat,cadence); b++) {
+    const start = b*4, progress = start/end;
+    const notes = bars[b%4];
+    const lift = Math.min(1, progress*1.65);
+    const energy = .69 + .31*lift;
+    notes.forEach((n,i)=>{
+      const spread = (i-1.5)*.39;
+      play('pad',start,n,5.5,.067*energy,spread);
+      play('piano',start+i*.027,n,3.45,(i===0?.158:.105)*energy,-spread*.6);
+    });
+    if (progress>.12) {
+      play('bass',start,notes[0]-12,3.65,.178*energy);
+      if (start+2.52<cadence && b%2) play('bass',start+2.52,notes[0]-5,1.36,.094);
+    }
+    for (const [i,offset] of (b%2 ? [.74,2.01,3.24] : [1.51,2.51,3.03]).entries()) {
+      if (start+offset>=cadence || (i>0 && (progress<.22 || rnd()<.24))) continue;
+      const note = notes[(answer[b%4]+i)%4]+12;
+      const pos = start+offset+(rnd()-.5)*.042;
+      const pan = (rnd()-.5)*.68;
+      play('piano',pos,note,2.8,(.118+rnd()*.038)*energy,pan);
+      play('piano',pos+.75,note,2.2,.025,-pan);
+    }
+    if (progress < .28 || b%8===6) continue;
+    for (const offset of (lift<.8 ? [0,2] : [0,1.5,2.75])) {
+      if (start+offset<cadence) play('kick',start+offset,0,.52,.12+.075*lift);
+    }
+    if (progress>.5) {
+      for(let k=0;k<4;k++) {
+        if (start+k+.51>=cadence) break;
+        play('hat',start+k+.51,0,.2,.021+rnd()*.017,k%2?.22:-.22);
+        if (k%2) play('brush',start+k,0,.45,.086,-.16);
+      }
+    }
+  }
+  for(const [i,n] of [0,7,12,16,26].entries()) {
+    play('piano',cadence+i*.028,n,4.3,.14,(i-2)*.18);
+    play('pad',cadence,n,4.1,.052,(2-i)*.22);
+  }
+  play('bass',cadence,-12,3.5,.173);
+}
+
 function score(plan, seconds, add) {
+  if (plan.sound.music === 'soft-tech') return softTech(plan, seconds, add);
   const { music, seed, musicVolume } = plan.sound;
   const preset = styles[music];
   if (!preset || !musicVolume) return;
@@ -81,7 +139,7 @@ function score(plan, seconds, add) {
 }
 
 function effects(plan, add) {
-  const gain = plan.sound.sfxVolume / 100;
+  const gain = plan.sound.sfxVolume / 100 * (plan.sound.music==='soft-tech' ? .55 : 1);
   const root = styles[plan.sound.music]?.tonic ?? 50;
   for (const [i, cue] of plan.cues.entries()) {
     const t = cue.frame / plan.fps;
@@ -117,6 +175,12 @@ function voice(kind, note, length) {
       case 'pad':
         value = (.5 * sin(.997 * p) + .45 * sin(1.003 * p) + .16 * sin(2 * p)) * sin(Math.PI * u) ** .75;
         break;
+      case 'piano': {
+        const strike = .29*sin(2.003*p)+.13*sin(3.006*p)+.055*sin(4.014*p);
+        const tone = .74*sin(p)+.26*sin(1.0018*p);
+        value = (tone+strike*exp(-3.8*t))*(1-exp(-64*t))*exp(-3.6*u);
+        break;
+      }
       case 'keys':
       case 'felt':
       case 'glass':
@@ -136,6 +200,7 @@ function voice(kind, note, length) {
         lp += (n - lp) * (kind === 'sweep' ? .045 + .26 * sin(Math.PI * u) ** 3 : .45);
         slow += (lp - slow) * .065;
         if (kind === 'snare') value = ((lp - slow) * 1.7 + .65 * sin(1190 * t) * exp(-37 * t)) * exp(-22 * t);
+        if (kind === 'brush') value = (lp-slow)*1.16*exp(-21*t);
         if (kind === 'hat') value = (n - last) * .6 * exp(-65 * t);
         if (kind === 'sweep') value = (lp - slow) * sin(Math.PI * u) ** 2;
         if (kind === 'click') value = (lp + .54 * sin((11600 + note * 1670) * t) + .36 * sin(3340 * t)) * exp(-159 * t);

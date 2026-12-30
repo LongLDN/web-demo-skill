@@ -3,6 +3,7 @@ const path = require('node:path');
 const { chromium } = require('playwright-core');
 const { check, actions, webURL, shotPath } = require('./config.cjs');
 
+const { schedule } = require('./timing.cjs');
 const viewport = { width: 1440, height: 810 };
 async function openBrowser(options = {}) {
   if (process.env.WEB_DEMO_BROWSER) {
@@ -68,15 +69,38 @@ async function point(locator) {
   check(x >= 0 && y >= 0 && x <= viewport.width && y <= viewport.height, 'Target is off screen');
   const center = [x / viewport.width, y / viewport.height];
   const maxZoom = Math.max(1, Math.min(viewport.width / (b.width + 36), viewport.height / (b.height + 36)));
-  return { center, maxZoom };
+  const left = Math.max(b.x, 0), top = Math.max(b.y, 0);
+  const w = Math.min(b.x + b.width, viewport.width) - left;
+  const h = Math.min(b.y + b.height, viewport.height) - top;
+  check(w > 0 && h > 0, 'Target is outside the viewport');
+  return { center, maxZoom, box: [left / viewport.width, top / viewport.height, w / viewport.width, h / viewport.height],
+    cropped: w + 1 < b.width || h + 1 < b.height };
 }
 
-async function capture(plan, dir, sample = false, progress = () => {}) {
+function sceneSeconds(scene, count) {
+  return scene.seconds ?? (count === 1 ? 6 : Math.min(60, 3.6 + ((scene.steps?.length ?? 1)-1)*1.4));
+}
+function prefixes(value) {
+  const parts = Array.from(new Intl.Segmenter(undefined, {granularity:'grapheme'}).segment(value), p => p.segment);
+  const n = Math.min(32, parts.length);
+  return Array.from({length:n}, (_,i)=>parts.slice(0,Math.ceil((i+1)*parts.length/n)).join(''));
+}
+function preflight(plan) {
+  // Fail before opening the website when the chosen frame rate cannot fit the actions.
+  if (!plan.scenes) return;
+  const scenes = plan.scenes.map(scene => ({
+    seconds: sceneSeconds(scene, plan.scenes.length),
+    steps: (scene.steps ?? [scene]).map(step=>({ at:step.at, typing:step.type ? prefixes(step.value) : [] }))
+  }));
+  schedule({...plan,scenes});
+}
+async function capture(plan, dir, sample = false, progress = () => {}, setup) {
+  preflight(plan);
   fs.mkdirSync(path.join(dir, 'shots'), { recursive: true });
   const browser = await openBrowser();
   try {
     const context = await browser.newContext({
-      viewport, deviceScaleFactor: 1.5, reducedMotion: 'reduce', serviceWorkers: 'block', acceptDownloads: false
+      viewport, deviceScaleFactor: 2, reducedMotion: 'reduce', serviceWorkers: 'block', acceptDownloads: false
     });
     const origin = new URL(plan.url).origin;
     if (sample || Object.keys(plan.mocks).length) {
@@ -90,6 +114,7 @@ async function capture(plan, dir, sample = false, progress = () => {}) {
         return route.abort();
       });
     }
+    if (setup) await setup(context);
     const page = await context.newPage();
     page.setDefaultTimeout(12000);
     const mask = ['input[type=password]', ...plan.masks].map(s => page.locator(s));
@@ -104,47 +129,70 @@ async function capture(plan, dir, sample = false, progress = () => {}) {
     const title = (await page.title()).replace(/\s+/g, ' ').trim();
     const name = plan.name || title.slice(0, 60) || new URL(plan.url).hostname;
     const steps = plan.scenes ?? await tour(page, plan.masks);
-    const movie = { version: 1, name, accent: plan.accent, fps: plan.fps, sound: plan.sound, scenes: [] };
+    const movie = { version: 2, name, accent: plan.accent, theme: plan.theme || 'midnight',
+      fps: plan.fps, sound: plan.sound, scenes: [] };
+    async function record(s) {
+      const action = actions.find(key => key in s);
+      const item = { action, at:s.at, confirm:s.confirm, center:[.5,.5], zoom:s.zoom ?? (plan.scenes ? 1 : 1.035) };
+      if (action === 'fill') item.keys = 0;
+      if (item.confirm === undefined && s.waitFor && (action === 'click' || action === 'press')) item.confirm = true;
+      if ('y' in s) {
+        await page.evaluate(y => window.scrollTo({ top:y, behavior:'instant' }), s.y);
+      } else if (s.goto) {
+        await navigate(page, webURL(s.goto, plan.url));
+      } else if (action) {
+        const locator = page.locator(s[action]);
+        await locator.waitFor({ state: 'visible' });
+        if (action === 'scroll') {
+          await locator.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        } else {
+          await locator.scrollIntoViewIfNeeded();
+          await settle(page, 120);
+          item.pointer = (await point(locator)).center;
+          item.before = await screenshot();
+          item.click = ['click','fill','type'].includes(action);
+          if (action === 'click') await locator.click();
+          if (action === 'fill') await locator.fill(s.value);
+          if (action === 'hover') await locator.hover();
+          if (action === 'press') await locator.press(s.key);
+          if (action === 'type') {
+            // Capture the real DOM, including changes to related results. Never store the value in JSON.
+            const states = prefixes(s.value);
+            item.typing = [];
+            for (const [i,value] of states.entries()) {
+              await locator.fill(value);
+              if (i < states.length - 1) item.typing.push(await screenshot());
+            }
+          }
+        }
+      }
+      if (s.waitFor) await page.locator(s.waitFor).waitFor({ state: 'visible' });
+      const focus = s.spotlight || s.focus;
+      if (focus) await page.locator(focus).scrollIntoViewIfNeeded();
+      await settle(page, plan.scenes ? s.delay : 900);
+      if (focus) {
+        const target = await point(page.locator(focus));
+        item.center = target.center;
+        item.target = target.box;
+        if (target.cropped) item.cropped = true;
+        if (s.spotlight) item.region = target.box;
+        item.zoom = Math.min(s.zoom ?? (s.spotlight ? 1 : 1.65), target.maxZoom);
+      } else if (item.pointer && s.zoom) item.center = item.pointer;
+      item.shot = await screenshot();
+      if (item.typing) item.typing.push(item.shot);
+      return item;
+    }
     for (const [i, s] of steps.entries()) {
       try {
         const caption = s.caption || (i === 0 ? name : new URL(plan.url).hostname);
-        const scene = { caption, seconds: s.seconds ?? (steps.length === 1 ? 6 : 3.6), center: [.5, .5], zoom: s.zoom ?? (plan.scenes ? 1 : 1.035) };
-        const action = actions.find(key => key in s);
-        if (action) scene.action = action;
-        if (action === 'fill') scene.keys = Math.min(7, [...s.value].length);
-        if (s.waitFor && (action === 'click' || action === 'press')) scene.confirm = true;
-        console.log('Scene ' + (i + 1) + '/' + steps.length + '  ' + (action || 'view'));
+        const seconds = sceneSeconds(s,steps.length);
+        const scene = { caption, seconds, kind:s.kind, subtitle:s.subtitle, camera:s.camera, transition:s.transition };
+        console.log('Scene ' + (i + 1) + '/' + steps.length);
         progress(i + 1, steps.length);
-        if ('y' in s) {
-          await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), s.y);
-        } else if (s.goto) {
-          await navigate(page, webURL(s.goto, plan.url));
-        } else if (action) {
-          const locator = page.locator(s[action]);
-          await locator.waitFor({ state: 'visible' });
-          if (action === 'scroll') {
-            await locator.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-          } else {
-            await locator.scrollIntoViewIfNeeded();
-            await settle(page, 120);
-            scene.pointer = (await point(locator)).center;
-            scene.before = await screenshot();
-            scene.click = action === 'click' || action === 'fill';
-            if (action === 'click') await locator.click();
-            if (action === 'fill') await locator.fill(s.value);
-            if (action === 'hover') await locator.hover();
-            if (action === 'press') await locator.press(s.key);
-          }
-        }
-        if (s.waitFor) await page.locator(s.waitFor).waitFor({ state: 'visible' });
-        if (s.focus) await page.locator(s.focus).scrollIntoViewIfNeeded();
-        await settle(page, plan.scenes ? s.delay : 900);
-        if (s.focus) {
-          const target = await point(page.locator(s.focus));
-          scene.center = target.center;
-          scene.zoom = Math.min(s.zoom ?? 1.32, target.maxZoom);
-        } else if (scene.pointer && s.zoom) scene.center = scene.pointer;
-        scene.shot = await screenshot();
+        if (s.steps) {
+          scene.steps = [];
+          for (const step of s.steps) scene.steps.push(await record(step));
+        } else if (s.kind !== 'outro') Object.assign(scene, await record(s));
         movie.scenes.push(scene);
       } catch (err) {
         throw new Error('Scene ' + (i + 1) + ' failed. ' + err.message);
@@ -156,4 +204,4 @@ async function capture(plan, dir, sample = false, progress = () => {}) {
     await browser.close();
   }
 }
-module.exports = { capture, openBrowser };
+module.exports = { capture, openBrowser, preflight };

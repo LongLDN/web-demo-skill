@@ -1,12 +1,19 @@
-# Web Demo
+# Web Demo Skill 2.0
 
-[English](README.md) · [Hướng dẫn skill](SKILL.md) · [Kịch bản JSON](docs/scenarios.md) · [Đóng góp](CONTRIBUTING.md) · [MIT](LICENSE)
+[English](README.md) · [Hướng dẫn skill](SKILL.md) · [Kịch bản JSON](references/scenarios.md) · [Đóng góp](CONTRIBUTING.md) · [MIT](LICENSE)
 
 Dùng `$web-demo` trong Codex để tạo video MP4 Full HD từ một URL hoặc dự án trên máy. Skill lên kịch bản, chụp từng cảnh, kiểm tra hình và xuất video kèm ảnh bìa. Bạn có thể yêu cầu chú thích, chuyển động con trỏ, phóng to nội dung, nhạc nền và hiệu ứng âm thanh.
 
 > $web-demo Tạo video 20 giây giới thiệu dự án này. Dùng dữ liệu mẫu để tìm một sản phẩm rồi mở trang chi tiết. Thêm chú thích tiếng Việt, nhạc nhẹ và xuất ảnh bìa.
 
 ![Một khung hình trong video mẫu về bảng thống kê lượt truy cập](docs/preview.jpg)
+
+## Tính năng dựng phim
+
+- Đặt nhiều thao tác trong một cảnh bằng `steps`. Dùng `type` để hiện chữ dần và đồng bộ tiếng gõ.
+- Đặt mốc di chuyển camera, phóng riêng thẻ kết quả bằng `spotlight`, giữ nội dung nguồn ở phía sau.
+- Dùng cảnh mở toàn màn hình, thẻ kết tự tạo và ba chủ đề màu. Chọn nhạc Soft Tech để mở đầu nhẹ và tăng dần nhịp trống.
+- Kiểm tra cảnh báo bố cục trong `quality.json`. Có thể dựng lại từ tệp timeline phiên bản 1.
 
 ## Cài đặt
 
@@ -26,7 +33,7 @@ Sau khi cài, bạn có thể chạy ví dụ mẫu, tạo nhạc và dựng l�
 | Đã có ảnh chụp | `$web-demo Dùng lại ảnh trong draft. Giữ cảnh kết quả 5 giây và đổi sang nhạc lo-fi.` |
 | Ví dụ đi kèm | `$web-demo Dựng video từ ví dụ mẫu có sẵn rồi gửi MP4 và ảnh bìa.` |
 
-Chế độ tự cuộn theo URL chọn tối đa năm vị trí trong một trang và không nhấp nút. Khi cần giới thiệu một quy trình, hãy mô tả các bước chính để Codex xem trang hoặc mã nguồn và viết [kịch bản JSON](docs/scenarios.md). Trình duyệt mở một phiên mới. Với trang cần đăng nhập, hãy chuẩn bị môi trường thử nghiệm hoặc dữ liệu mẫu.
+Chế độ tự cuộn theo URL chọn tối đa năm vị trí trong một trang và không nhấp nút. Khi cần giới thiệu một quy trình, hãy mô tả các bước chính để Codex xem trang hoặc mã nguồn và viết [kịch bản JSON](references/scenarios.md). Trình duyệt mở một phiên mới. Với trang cần đăng nhập, hãy chuẩn bị môi trường thử nghiệm hoặc dữ liệu mẫu.
 
 Playwright chụp ảnh từng trạng thái. Canvas tạo chuyển động và FFmpeg xuất video H.264 ở độ phân giải 1920 × 1080. Skill không thu trực tiếp hoạt ảnh liên tục, video nhúng hay âm thanh của website.
 
@@ -45,17 +52,17 @@ Từ thư mục dự án khác, chạy `node "<đường-dẫn-skill>/scripts/cl
 
 ### Âm thanh
 
-Skill tự tạo nhạc và hiệu ứng. Có thể chọn `technology` (90 BPM), `corporate` (108), `cinematic` (76), `lofi` (82) hoặc `energetic` (128). Đặt `--seed` để lặp lại một biến thể. Dùng `--beat-sync` để căn cảnh theo nhịp nhạc tự tạo mà vẫn giữ nguyên thời lượng. Hiệu ứng nhấp chuột và gõ phím dựa trên thao tác đã chụp.
+Skill tự tạo nhạc và hiệu ứng. Có thể chọn `soft-tech` (90 BPM), `technology` (90 BPM), `corporate` (108), `cinematic` (76), `lofi` (82) hoặc `energetic` (128). Đặt `--seed` để lặp lại một biến thể. Dùng `--beat-sync` để căn cảnh theo nhịp nhạc tự tạo mà vẫn giữ nguyên thời lượng. Hiệu ứng nhấp chuột và gõ phím dựa trên thao tác đã chụp.
 
 ```sh
-npm start -- --render draft --music technology --seed 42 --beat-sync
+npm start -- --render draft --music soft-tech --seed 17 --beat-sync
 npm start -- --render draft --music lofi --music-volume 45 --sfx-volume 25
 npm start -- --render draft --music off --sfx-volume 55
 npm start -- --render draft --audio "./loi-doc.wav" --sfx-volume 15
 npm start -- --render draft --silent
 ```
 
-Bạn có thể dùng tệp WAV hoặc MP3 có quyền sử dụng thay nhạc tự tạo. Khi chuyển sang `--audio`, mức mặc định là 100% âm lượng tệp và tắt hiệu ứng. Chỉ định lại tệp khi dựng lần sau. Xem thêm [cấu hình âm thanh](docs/scenarios.md#offline-audio).
+Bạn có thể dùng tệp WAV hoặc MP3 có quyền sử dụng thay nhạc tự tạo. Khi chuyển sang `--audio`, mức mặc định là 100% âm lượng tệp và tắt hiệu ứng. Chỉ định lại tệp khi dựng lần sau. Xem thêm [cấu hình âm thanh](references/scenarios.md#offline-sound).
 
 ### Tệp kết quả
 
@@ -70,7 +77,7 @@ Mỗi lần chụp tạo thư mục mới như `web-demo-output`, `web-demo-outp
 
 ## Dữ liệu và xử lý lỗi
 
-Chế độ xem trước vẫn thao tác trên website. Hãy kiểm tra kịch bản, dùng dữ liệu mẫu, tránh mật khẩu hay token trong URL, chú thích và tệp JSON. Kiểm tra cả ảnh trước khi bấm nút. Dùng [masks và mocks](docs/scenarios.md) khi cần. Những yêu cầu chưa có phản hồi giả lập vẫn có thể đến máy chủ thật. Các tệp kết quả được lưu trên máy.
+Chế độ xem trước vẫn thao tác trên website. Hãy kiểm tra kịch bản, dùng dữ liệu mẫu, tránh mật khẩu hay token trong URL, chú thích và tệp JSON. Kiểm tra cả ảnh trước khi bấm nút. Dùng [masks và mocks](references/scenarios.md) khi cần. Những yêu cầu chưa có phản hồi giả lập vẫn có thể đến máy chủ thật. Các tệp kết quả được lưu trên máy.
 
 Nếu thiếu trình duyệt, chạy `npm run browser:install` hoặc đặt `WEB_DEMO_BROWSER` thành đường dẫn tới Chromium. Nếu thiếu thư viện, chạy lại `npm ci` trong thư mục skill. Có thể đặt `WEB_DEMO_FFMPEG` và `WEB_DEMO_FFPROBE` thành đường dẫn tới hai tệp thực thi. Nếu ảnh chụp quá sớm, thêm `waitFor` hoặc `delay`.
 

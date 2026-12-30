@@ -16,6 +16,7 @@ If the browser is unavailable, run `npm run browser:install`. Tests use a tempor
 | --- | --- |
 | Command line and scenario validation | `scripts/cli.cjs`, `scripts/config.cjs` |
 | Browser actions and screenshots | `scripts/capture.cjs` |
+| Camera movement and framing checks | `scripts/director.cjs` |
 | Animation, encoding and verification | `scripts/stage.cjs`, `scripts/render.cjs` |
 | Frame timing, offline music, effects and mixing | `scripts/timing.cjs`, `scripts/synth.cjs`, `scripts/audio.cjs` |
 | Offline sample | `assets/sample.html`, `assets/sample.json` |

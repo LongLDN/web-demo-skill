@@ -56,7 +56,7 @@ test('cuts snap at frame precision, preserve length and follow visible actions',
       }
       assert.equal(s.cues.find(c => c.type === 'click').frame, s.cuts[1] + Math.round((s.lengths[1] - 1) * CLICK));
       assert.equal(s.cues.filter(c => c.type === 'key').length, 5);
-      assert.equal(s.cues.filter(c => c.type === 'whoosh').length, 3);
+      assert.equal(s.cues.filter(c => c.type === 'whoosh').length, music === 'soft-tech' ? 0 : 3);
       assert.equal(s.cues.filter(c => c.type === 'ping').length, 1);
     }
   }
@@ -76,7 +76,7 @@ test('all offline styles produce distinct, repeatable 48 kHz stereo with fades a
     levels.add(rms);
     assert.ok(rms > .012 && peak < .9);
   }
-  assert.equal(levels.size, 5);
+  assert.equal(levels.size, Object.keys(TEMPO).length);
   const original = await wav({ seed: 91 });
   assert.ok(original.equals(await wav({ seed: 91 })));
   assert.ok(!original.equals(await wav({ seed: 92 })));
