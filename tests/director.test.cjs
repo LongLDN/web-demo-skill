@@ -4,7 +4,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const { validatePlan, readTimeline } = require('../scripts/config.cjs');
-const { direct, cameraAt } = require('../scripts/director.cjs');
+const { direct, cameraAt, spotlightBox } = require('../scripts/director.cjs');
 const { schedule } = require('../scripts/timing.cjs');
 const { stage } = require('../scripts/stage.cjs');
 const { capture, preflight } = require('../scripts/capture.cjs');
@@ -49,6 +49,15 @@ test('pan is clamped to the viewport and click and text cues follow the camera t
       assert.ok(plan.cues.some(c=>c.type==='click' && c.frame===at+plan.cuts[1]));
     }
     assert.equal(plan.count,9*fps);
+  }
+});
+test('spotlight stays inside the frame at every phase, including side panels',()=>{
+  for (const region of [[.76,.2,.24,.28],[0,0,.28,.43],[.3,.78,.5,.22],[0,0,1,1]]) {
+    for(let i=0;i<=60;i++){
+      const [x,y,w,h]=spotlightBox({region,reveal:i/60,z:1,x:0,y:0},1664,936);
+      assert.ok(x>=0 && y>=0 && x+w<=1664.001 && y+h<=936.001);
+      assert.ok(Math.abs(w/h - 1664*region[2]/(936*region[3])) < .001);
+    }
   }
 });
 test('flags a clipped focus, a hidden cursor and a short result', () => {

@@ -6,7 +6,7 @@ Dùng `$web-demo` trong Codex để tạo video MP4 Full HD từ một URL hoặ
 
 > $web-demo Tạo video 20 giây giới thiệu dự án này. Dùng dữ liệu mẫu để tìm một sản phẩm rồi mở trang chi tiết. Thêm chú thích tiếng Việt, nhạc nhẹ và xuất ảnh bìa.
 
-![Một khung hình trong video mẫu về bảng thống kê lượt truy cập](docs/preview.jpg)
+![Năm cảnh trong video mẫu giới thiệu Grove Analytics](docs/preview.jpg)
 
 ## Tính năng dựng phim
 

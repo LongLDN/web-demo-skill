@@ -78,4 +78,20 @@ function direct(scene, track, length, fps) {
   }
   return {state,warnings};
 }
-module.exports = { direct, cameraAt, smooth, mix };
+// Interpolate between two fixed rectangles so a growing side panel stays in frame.
+function spotlightBox({region, reveal, z, x, y}, width, height) {
+  const [u,v,sw,sh] = region;
+  const side = sw < .38 && (u < .1 || u+sw > .9);
+  const fit = Math.min(2.35, (side ? .43 : .82)/sw, .83/sh);
+  const start = Math.min(z, 1/sw, 1/sh);
+  const end = Math.max(Math.min(start, .91/sw, .91/sh), fit);
+  const scale = mix(start, end, reveal);
+  function origin(size, pos, offset, span) {
+    const initial = Math.min(1-span*start, Math.max(0, pos*z-offset));
+    const margin = 30/size;
+    const target = Math.max(margin, Math.min(1-span*end-margin, pos+span*(1-end)/2));
+    return size*mix(initial,target,reveal);
+  }
+  return [origin(width,u,x,sw),origin(height,v,y,sh),width*sw*scale,height*sh*scale];
+}
+module.exports = { direct, cameraAt, smooth, spotlightBox };

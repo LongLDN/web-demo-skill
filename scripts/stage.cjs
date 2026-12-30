@@ -2,7 +2,7 @@ const path = require('node:path');
 const { createCanvas, GlobalFonts, loadImage, Path2D } = require('@napi-rs/canvas');
 const { shotPath, check } = require('./config.cjs');
 const { schedule } = require('./timing.cjs');
-const { direct, smooth: ease, mix } = require('./director.cjs');
+const { direct, smooth: ease, spotlightBox } = require('./director.cjs');
 GlobalFonts.registerFromPath(path.join(__dirname, '../assets/jakarta-700.ttf'), 'Jakarta');
 
 const W = 1920, H = 1080;
@@ -86,12 +86,7 @@ function spotlight(c, im, view, w, h, accent) {
   const p = view.reveal;
   if (!p) return;
   const [u,v,sw,sh] = view.region;
-  const sidePanel = sw < .38 && (u < .1 || u+sw > .9);
-  const fit = Math.min(2.35, (sidePanel ? .43 : .82) / sw, .83 / sh);
-  const scale = mix(view.z, Math.max(Math.min(view.z, .91/sw, .91/sh), fit), p);
-  const tw = w*sw*scale, th = h*sh*scale;
-  const x = mix((u*view.z-view.x)*w, Math.max(30, Math.min(w-tw-30, (u+sw/2)*w-tw/2)), p);
-  const y = mix((v*view.z-view.y)*h, Math.max(30, Math.min(h-th-30, (v+sh/2)*h-th/2)), p);
+  const [x,y,tw,th] = spotlightBox(view,w,h);
   c.save();
   c.save();
   c.globalAlpha *= p;

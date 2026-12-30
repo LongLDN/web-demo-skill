@@ -6,7 +6,7 @@ Ask Codex to turn a website or a local project into a 1080p MP4. The `$web-demo`
 
 > $web-demo Make a 20-second demo of this project. Use sample data to search for a product and open its details. Include English captions, quiet music and a cover image.
 
-![A frame from the included analytics walkthrough](docs/preview.jpg)
+![Five scenes from the bundled Grove Analytics walkthrough](docs/preview.jpg)
 
 ## Editing controls
 
