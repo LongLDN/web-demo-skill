@@ -7,7 +7,7 @@ Save the following as `search.local.json`. Adapt the URL, selectors and mock res
 ```json
 {
   "url": "http://localhost:5173/catalog",
-  "name": "Grove Supply",
+  "name": "Studio Supply",
   "accent": "#8aebc9",
   "fps": 30,
   "masks": [".account-email"],

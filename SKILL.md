@@ -5,7 +5,7 @@ description: "Create or re-render an MP4 product walkthrough of a live or local 
 
 # Web Demo
 
-Run the bundled Node CLI directly from the project directory. Resolve `<skill>` to the folder containing this SKILL.md. Keep scenarios and output in the user’s working project, outside the skill. Deliver the actual video and cover when requested.
+Use the bundled Node CLI. Resolve `<skill>` to the folder containing this SKILL.md. Keep scenarios and output in the user’s working project, outside the skill. Deliver the actual video and cover when requested.
 
 ## Plan the walkthrough
 
@@ -18,12 +18,12 @@ Run the bundled Node CLI directly from the project directory. Resolve `<skill>` 
 1. Check Node 20+, Chrome or Edge, and dependencies. If absent, install only the skill dependencies with `npm --prefix "<skill>" ci --no-audit --no-fund`. Set `WEB_DEMO_BROWSER` to a Chromium executable when necessary.
 2. Run from the project folder with a new output path. For a quick tour use `node "<skill>/scripts/cli.cjs" "http://localhost:5173" --out demo-take --preview`. For a scripted tour replace the URL with the scenario JSON path.
 3. Review `preview.jpg` and relevant `shots/*.png` for missing assets, clipped controls, sensitive information or login screens. Fix selectors, masks or waits and recapture to a new directory if needed. For caption, timing, accent or zoom changes edit `timeline.json` in the take instead. The center is an [x,y] pair normalized from 0 to 1.
-4. Run `node "<skill>/scripts/cli.cjs" --render demo-take` to reuse the images offline. This refreshes outputs in the take. The local renderer includes instrumental music and effects by default. Use `--silent` to omit audio, `--music off --sfx-volume 55` for effects only, or `--audio "local-file.wav"` for an authorized WAV or MP3. Reselect custom audio on subsequent renders. For offline generated music choose `--music technology`, `corporate`, `cinematic`, `lofi` or `energetic`. Use `--seed 42` to repeat a variation, set `--music-volume` and `--sfx-volume` from 0 to 100, and optionally use `--beat-sync` to move scene cuts while preserving total duration.
+4. Run `node "<skill>/scripts/cli.cjs" --render demo-take` to reuse the images offline. This refreshes outputs in the take. Web Demo's local renderer now includes instrumental music and effects by default. Use `--silent` to omit audio, `--music off --sfx-volume 55` for effects only, or `--audio "local-file.wav"` for an authorized WAV or MP3. Reselect custom audio on subsequent renders. For offline generated music choose `--music technology`, `corporate`, `cinematic`, `lofi` or `energetic`. Use `--seed 42` to repeat a variation, set `--music-volume` and `--sfx-volume` from 0 to 100, and optionally use `--beat-sync` to move scene cuts while preserving total duration.
 5. Verify `quality.json` against the request, inspect representative frames, and link `demo.mp4` and `cover.jpg`. Note any simulated data or important omissions. Keep captures local unless sharing is requested.
 
 ## Scenario format
 
-Run `node "<skill>/scripts/cli.cjs" --sample` for the bundled offline walkthrough. See [the scenario guide](docs/scenarios.md) and [assets/sample.json](assets/sample.json) for examples. Its offline origin is provided only by `--sample`. Replace the URL, selectors and data for a real project.
+Use [assets/sample.json](assets/sample.json) as an example. Its offline origin is provided only by `--sample`. Replace the URL, selectors and data for a real project.
 
 - Root fields are `url`, optional `name`, `accent` (#RRGGBB), `fps` (24/30/60), `masks` (CSS selectors), `mocks` (same-origin pathname to JSON response for all methods, ignoring query), and `scenes`. Omit scenes to tour headings without clicks.
 - Each scene needs a short `caption` and may set `seconds` (1.5–60). Supply at most one action — `click`, `hover`, `scroll` to a selector, `fill` with `value`, `press` with `key`, or `goto` a same-origin URL. Actions run in order on one page.

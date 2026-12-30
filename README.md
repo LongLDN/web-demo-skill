@@ -1,51 +1,56 @@
 # Web Demo
 
-[Tiếng Việt](README.vi.md) · [Skill instructions](SKILL.md) · [Scenario guide](docs/scenarios.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[Tiếng Việt](README.vi.md) · [Scenario guide](docs/scenarios.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
-Ask Codex to turn a website or a local project into a 1080p MP4. The `$web-demo` skill plans the walkthrough, captures scenes in a fresh browser, checks the preview and exports the video and cover. It can add captions, cursor movements, zooms, music and sound effects.
+Create a short MP4 walkthrough of a website from a URL. Review the captured scenes, edit captions and choose the timing before exporting. Use the desktop editor, automate a flow with JSON, or run the same tools as a Codex skill.
 
-> $web-demo Make a 20-second demo of this project. Use sample data to search for a product and open its details. Include English captions, quiet music and a cover image.
+![Web Demo editor with a sample analytics dashboard, caption fields, color controls and an MP4 export button](docs/studio.png)
 
-![A frame from the included analytics walkthrough](docs/preview.jpg)
+Web Demo runs on your computer. No hosted account or AI key is needed. It uses Playwright to take screenshots, Canvas to animate them, and FFmpeg to export H.264 video at 1920 × 1080. Cursor motion and transitions are composed from stills. Live video, continuous web animations and page audio are outside this capture model.
 
-## Install the skill
+## Make your first video
 
-1. Install [Node.js](https://nodejs.org/) 20+ with npm and a local copy of Chrome or Edge.
-2. Extract or clone this repository into `$CODEX_HOME/skills/web-demo`. If `CODEX_HOME` is unset, use `~/.codex/skills/web-demo` or `%USERPROFILE%\.codex\skills\web-demo` on Windows. Check that `SKILL.md` is directly inside `web-demo`.
-3. Run `npm ci` **in the skill folder**. The initial download includes platform-specific FFmpeg and FFprobe binaries.
-4. Start a new Codex session **in the project to demonstrate**. Mention `$web-demo` and describe the result you want. Include the duration, language and key actions if you have preferences.
+Install [Node.js](https://nodejs.org/) 20 or newer with npm, plus Chrome or Edge. Download and extract the source or clone the repository. The first install needs internet access for dependencies including FFmpeg and FFprobe.
 
-The browser capture and renderer run on your machine. The bundled example, music synthesis and re-rendering from saved screenshots work offline after setup. The renderer needs no API key. Access to a remote website and your Codex session are separate.
-
-## What to ask for
-
-| Starting point | Example request |
+| Platform | Start the editor from the extracted folder |
 | --- | --- |
-| Public URL | `$web-demo Give me a short tour of the public sections at https://example.org. Use English captions.` |
-| Local project | `$web-demo Start this app and show the flow from creating a list to completing a task. Use demo data and finish in 25 seconds.` |
-| Saved capture | `$web-demo Reuse the shots in draft. Hold the final result for 5 seconds and switch the music to lo-fi.` |
-| Offline example | `$web-demo Render the bundled dashboard sample in this folder and show me the MP4 and cover.` |
+| Windows | Double-click `Start.cmd`. |
+| macOS | Open Terminal in the folder and run `sh Start.command`. |
+| Linux desktop | Run `sh Start.command` in the folder. |
 
-A URL tour scrolls through up to five sections of one page without clicking. To demonstrate a task, tell Codex which steps matter so it can inspect the page or project and write a [JSON scenario](docs/scenarios.md). The browser starts signed out. For private screens, provide a test instance, demo route or local fixtures.
+The launchers install dependencies on first use. You can also start the editor from any terminal in this folder.
 
-Playwright captures still images. Canvas animates the camera, pointer and transitions. FFmpeg encodes H.264 video at 1920 × 1080. Continuous page animations, embedded video and live website audio are outside this capture model.
+```sh
+npm ci
+npm run studio
+```
 
-## Run the bundled commands
+1. Click **Try the offline example** or enter an HTTP(S) URL and click **Capture scenes**. Start your local development server first if using localhost.
+2. Click a scene number to preview it. Edit the caption and duration, then choose an accent color and 24, 30 or 60 fps. The editor supports English and Vietnamese.
+3. Click **Export MP4** and then **Open folder**. The export finishes after FFprobe checks the video format, frame count and duration.
 
-To try the same workflow directly, run these commands from the skill folder. The sample uses a local dashboard with mock data. The other examples require a running website or your own scenario.
+URL mode scans the page for headings and scrolls to up to five sections. It does not click buttons. A short page may yield only one scene. Use a [scenario](docs/scenarios.md) for an interaction such as search, opening a detail page or testing a filter.
+
+## Command line
+
+From the project folder, choose a command. The terminal interface also works without a graphical desktop when the browser can run headless.
 
 ```sh
 npm run sample
 npm start -- "http://localhost:5173" --name "My app" --fps 30
-npm start -- story.local.json --out draft --preview
+npm start -- story.json --out draft --preview
 npm start -- --render draft
 ```
 
-From another project, use `node "<skill-path>/scripts/cli.cjs" --sample` with the absolute path to the installed skill. Output paths are relative to your current directory. Use `npm start -- --help` in the skill folder for all options.
+The third command expects your own `story.json`. It executes the browser actions and saves the captures. The fourth exports from the saved images after the site is closed. Run `npm start -- --help` for all flags.
 
-### Audio
+### Offline audio
 
-Generated music and effects are on by default. Choose `technology` (90 BPM), `corporate` (108), `cinematic` (76), `lofi` (82) or `energetic` (128). A seed repeats a variation. Beat sync moves eligible cuts to nearby beats while keeping the frame count unchanged. Clicks and typing effects depend on recorded actions.
+Web Demo 1.1 generates instrumental music and interface effects by default, including when rendering older captures. The synthesizer runs in Node.js with no API key, audio downloads or paid service. Music is composed from local oscillators, percussion patterns and a repeatable variation number. The sample uses a fixed variation. A new website capture gets its own variation.
+
+After capture, choose **Technology** (90 BPM), **Corporate** (108), **Cinematic** (76), **Lo-fi** (82) or **Energetic** (128). Click **New melody** for another variation. **Preview audio** plays up to 12 seconds. Adjust music and effects independently or choose **Mute all** to omit the audio stream.
+
+**Sync cuts to the beat** moves eligible scene boundaries to nearby beats, preserving total frames. It works with generated music only. Transitions get short sweeps. Captured clicks, fills and key presses get timed effects. Confirmation sounds mark results. Older captures may lack action details.
 
 ```sh
 npm start -- --render draft --music technology --seed 42 --beat-sync
@@ -55,33 +60,42 @@ npm start -- --render draft --audio "./narration.wav" --sfx-volume 15
 npm start -- --render draft --silent
 ```
 
-An authorized local WAV or MP3 replaces generated music. A new `--audio` override starts at full volume with effects off unless specified. Supply the file again on the next render. See [audio settings](docs/scenarios.md#offline-audio) for details.
+To use your own audio, select **My WAV or MP3** in Studio. The file replaces the generated music. A new CLI `--audio` override starts at 100% with effects off unless you set the levels. Studio uses both slider values. The source path is never stored in the timeline. Select the file again when re-rendering outside the current session. See [scenario audio settings](docs/scenarios.md#offline-audio) for exact defaults.
 
-### Outputs
+### Output files
 
-Each capture creates a new directory such as `web-demo-output` or `web-demo-output-2`. Choose a new path with `--out`. Re-rendering replaces the exported files in the selected directory.
+A new capture gets a new directory under the working folder, starting with `web-demo-output`, then `web-demo-output-2`, and so on. Use `--out` to choose another new directory. Exporting again in the same take replaces its rendered files.
 
 | File | Purpose |
 | --- | --- |
-| `demo.mp4` | Finished video |
-| `cover.jpg`, `preview.jpg` | Cover and scene overview |
-| `quality.json` | Verified codecs, duration, frame count, mix and effect timing |
-| `timeline.json`, `shots/` | Editable captions, timing, camera positions and original screenshots |
+| `demo.mp4` | Video ready to share |
+| `cover.jpg`, `preview.jpg` | Cover and a contact sheet of the scenes |
+| `quality.json` | Verified duration, size, codecs and frame count |
+| `timeline.json`, `shots/` | Captions, timing, camera positions and original screenshots for editing |
+
+## Use as a Codex skill
+
+Place this repository in `$CODEX_HOME/skills/web-demo` or `~/.codex/skills/web-demo` and run `npm ci` there. On Windows the default path is `%USERPROFILE%\.codex\skills\web-demo`. Open a new session in the project you want to demonstrate and try the following request.
+
+> $web-demo Create a 20-second walkthrough of the app at http://localhost:5173. Use sample data to search for a product and open its details. Export the MP4 and cover.
+
+[SKILL.md](SKILL.md) describes the workflow. The editor and CLI also work independently of Codex.
 
 ## Capture responsibly
 
-Even a preview executes the scripted actions. Use a demo account, review the actions and avoid private data in URLs, captions and scenarios. Check all screenshots, including before-action images, before sharing. [Masks and mock responses](docs/scenarios.md) help protect private information. Unmatched requests can reach real servers. The skill stores captures locally.
+The editor runs in a separate browser window. The website opens in a fresh profile and can make real network requests. Web Demo writes screenshots and video to disk and has no upload step. Review the title, headings, captions and all screenshots before sharing. For private apps, use a demo instance with sample data, [masks and mock responses](docs/scenarios.md). Avoid putting tokens, passwords or personal details in URLs and scenarios. Only run scenarios you have reviewed, including in preview mode.
 
 ## Troubleshooting
 
 | Symptom | What to try |
 | --- | --- |
-| No supported browser | Run `npm run browser:install` or set `WEB_DEMO_BROWSER` to a Chromium executable. |
-| Missing native module | Run `npm ci` in the skill folder on the target machine with optional dependencies enabled. |
+| No supported browser | Run `npm run browser:install` to install Chromium or set `WEB_DEMO_BROWSER` to a Chromium executable. On Linux install the system libraries required by your browser. |
+| Missing module or native binary | Run `npm ci` on the target machine with optional dependencies enabled. The package includes platform-specific native dependencies. Do not copy `node_modules` across operating systems. |
 | FFmpeg or FFprobe unavailable | Set `WEB_DEMO_FFMPEG` and `WEB_DEMO_FFPROBE` to local executable paths. The encoder needs libx264 and AAC support for audio. |
-| Blank or early scene | Use `waitFor` or `delay` and check that your selector matches one visible element at 1440 × 810. |
-| Missing characters | Install system fonts for your caption language and render again. |
+| Blank, early or incorrect scene | Use `waitFor` or `delay` in a scenario. Check that the selector matches one visible element in a 1440 × 810 browser window. |
+| Captured login form | The browser starts signed out. Use a demo route, local fixtures or a test session built into your app. |
+| Missing characters | Install system fonts covering your caption language, then restart the editor. |
 
 ## License
 
-The source uses the [MIT License](LICENSE). The bundled Plus Jakarta Sans font uses the [SIL Open Font License](assets/FONT-LICENSE.txt). Dependencies and binaries installed through npm retain their own licenses.
+The project source is available under the [MIT License](LICENSE). The bundled Plus Jakarta Sans font has its own [SIL Open Font License](assets/FONT-LICENSE.txt). Third-party dependencies and the platform-specific FFmpeg and FFprobe binaries installed through npm retain their own licenses. The source archive excludes installed dependencies and browser binaries.

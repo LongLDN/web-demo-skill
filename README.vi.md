@@ -1,77 +1,89 @@
 # Web Demo
 
-[English](README.md) · [Hướng dẫn skill](SKILL.md) · [Kịch bản JSON](docs/scenarios.md) · [Đóng góp](CONTRIBUTING.md) · [MIT](LICENSE)
+[English](README.md) · [Kịch bản JSON](docs/scenarios.md) · [Đóng góp](CONTRIBUTING.md) · [MIT](LICENSE)
 
-Dùng `$web-demo` trong Codex để tạo video MP4 Full HD từ một URL hoặc dự án trên máy. Skill lên kịch bản, chụp từng cảnh, kiểm tra hình và xuất video kèm ảnh bìa. Bạn có thể yêu cầu chú thích, chuyển động con trỏ, phóng to nội dung, nhạc nền và hiệu ứng âm thanh.
+Tạo video giới thiệu website từ một đường dẫn. Bạn có thể chỉnh chú thích, màu nhấn và thời lượng từng cảnh trước khi xuất MP4. Web Demo chạy trên máy của bạn bằng giao diện đồ họa, dòng lệnh hoặc skill Codex.
 
-> $web-demo Tạo video 20 giây giới thiệu dự án này. Dùng dữ liệu mẫu để tìm một sản phẩm rồi mở trang chi tiết. Thêm chú thích tiếng Việt, nhạc nhẹ và xuất ảnh bìa.
+![Giao diện Web Demo với bảng điều khiển và danh sách cảnh](docs/studio-vi.png)
 
-![Một khung hình trong video mẫu về bảng thống kê lượt truy cập](docs/preview.jpg)
+## Tạo video đầu tiên
 
-## Cài đặt
+Cài [Node.js](https://nodejs.org/) 20 trở lên kèm npm và Chrome hoặc Edge. Giải nén mã nguồn, mở thư mục `web-demo` và chọn cách khởi động. Lần đầu cần Internet để tải thư viện, gồm FFmpeg và FFprobe.
 
-1. Cài [Node.js](https://nodejs.org/) 20 trở lên kèm npm và Chrome hoặc Edge.
-2. Giải nén hoặc sao chép mã nguồn vào `$CODEX_HOME/skills/web-demo`. Nếu chưa đặt `CODEX_HOME`, dùng `~/.codex/skills/web-demo` trên macOS và Linux hoặc `%USERPROFILE%\.codex\skills\web-demo` trên Windows. Tệp `SKILL.md` phải nằm ngay trong thư mục `web-demo`.
-3. Mở Terminal **trong thư mục skill** rồi chạy `npm ci`. Lần cài đầu cần Internet để tải thư viện, bao gồm FFmpeg và FFprobe cho hệ điều hành đang dùng.
-4. Mở phiên Codex mới **trong dự án cần quay**. Gõ `$web-demo` kèm nội dung cần giới thiệu, thời lượng và ngôn ngữ mong muốn.
+- **Windows** — Nhấp đúp `Start.cmd`.
+- **macOS hoặc Linux có giao diện** — Mở Terminal trong thư mục và chạy `sh Start.command`.
+- **Dùng npm** — Chạy `npm ci` một lần rồi `npm run studio`.
 
-Sau khi cài, bạn có thể chạy ví dụ mẫu, tạo nhạc và dựng lại từ ảnh đã lưu ngay trên máy, kể cả khi ngoại tuyến. Bộ dựng không cần API key. Phiên Codex và website từ xa có thể cần mạng.
+1. Chọn **Tiếng Việt** ở góc trên. Chọn **Dùng thử ví dụ ngoại tuyến** hoặc dán URL bắt đầu bằng `http://` hay `https://` rồi bấm **Chụp các cảnh**. Nếu dùng localhost, khởi động website trước.
+2. Chọn số thứ tự để xem từng cảnh. Chỉnh chú thích, số giây, tên dự án, màu nhấn và tốc độ 24, 30 hoặc 60 khung hình mỗi giây.
+3. Bấm **Xuất MP4**. Sau khi kiểm tra video, chọn **Mở thư mục** để lấy tệp.
 
-## Thử trong Codex
+Công cụ tìm tiêu đề rồi cuộn đến tối đa năm vị trí trên trang. Trang ngắn có thể chỉ tạo một cảnh. Video Full HD được dựng từ ảnh chụp bằng Playwright, Canvas và FFmpeg. Video phát trên trang, hoạt ảnh liên tục và âm thanh gốc của web không được ghi trực tiếp.
 
-| Trường hợp | Yêu cầu gợi ý |
-| --- | --- |
-| URL công khai | `$web-demo Giới thiệu các phần chính ở https://example.org với chú thích tiếng Việt.` |
-| Dự án trên máy | `$web-demo Khởi động dự án, tạo danh sách mẫu rồi đánh dấu hoàn thành một việc. Dựng video 25 giây.` |
-| Đã có ảnh chụp | `$web-demo Dùng lại ảnh trong draft. Giữ cảnh kết quả 5 giây và đổi sang nhạc lo-fi.` |
-| Ví dụ đi kèm | `$web-demo Dựng video từ ví dụ mẫu có sẵn rồi gửi MP4 và ảnh bìa.` |
+## Dùng dòng lệnh
 
-Chế độ tự cuộn theo URL chọn tối đa năm vị trí trong một trang và không nhấp nút. Khi cần giới thiệu một quy trình, hãy mô tả các bước chính để Codex xem trang hoặc mã nguồn và viết [kịch bản JSON](docs/scenarios.md). Trình duyệt mở một phiên mới. Với trang cần đăng nhập, hãy chuẩn bị môi trường thử nghiệm hoặc dữ liệu mẫu.
-
-Playwright chụp ảnh từng trạng thái. Canvas tạo chuyển động và FFmpeg xuất video H.264 ở độ phân giải 1920 × 1080. Skill không thu trực tiếp hoạt ảnh liên tục, video nhúng hay âm thanh của website.
-
-## Chạy thử từ dòng lệnh
-
-Chạy trong thư mục skill. Lệnh đầu dùng ví dụ có sẵn. Các lệnh sau dùng website đang chạy hoặc kịch bản của bạn.
+Mở Terminal trong thư mục mã nguồn. Sau khi chạy `npm ci`, chọn lệnh phù hợp.
 
 ```sh
 npm run sample
-npm start -- "http://localhost:5173" --name "Trang của tôi" --fps 30
-npm start -- story.local.json --out draft --preview
+npm start -- "http://localhost:5173" --name "Trang của tôi"
+npm start -- story.json --preview --out draft
 npm start -- --render draft
 ```
 
-Từ thư mục dự án khác, chạy `node "<đường-dẫn-skill>/scripts/cli.cjs" --sample` với đường dẫn tuyệt đối tới skill. Kết quả nằm trong thư mục đang làm việc. Chạy `npm start -- --help` trong thư mục skill để xem các lựa chọn.
+Lệnh đầu chạy ví dụ ngoại tuyến. Lệnh thứ hai tự cuộn trang. Hai lệnh sau dành cho kịch bản của bạn. Xem thêm các trường trong [hướng dẫn JSON](docs/scenarios.md) và [ví dụ mẫu](assets/sample.json).
 
-### Âm thanh
+Ví dụ `story.json` dành cho trang có ô tìm kiếm. Đổi URL và các selector theo website của bạn.
 
-Skill tự tạo nhạc và hiệu ứng. Có thể chọn `technology` (90 BPM), `corporate` (108), `cinematic` (76), `lofi` (82) hoặc `energetic` (128). Đặt `--seed` để lặp lại một biến thể. Dùng `--beat-sync` để căn cảnh theo nhịp nhạc tự tạo mà vẫn giữ nguyên thời lượng. Hiệu ứng nhấp chuột và gõ phím dựa trên thao tác đã chụp.
+```json
+{
+  "url": "http://localhost:5173",
+  "name": "Cửa hàng",
+  "masks": [".email"],
+  "scenes": [
+    { "caption": "Khám phá sản phẩm", "waitFor": "main", "seconds": 3 },
+    { "caption": "Tìm đèn bàn", "fill": "#search", "value": "đèn bàn" },
+    { "caption": "Xem kết quả", "press": "#search", "key": "Enter", "waitFor": "#results" },
+    { "caption": "Mở chi tiết", "click": "#results a:first-child", "focus": "#product", "zoom": 1.3 }
+  ]
+}
+```
+
+- Mỗi lần chụp tạo thư mục mới như `web-demo-output`, `web-demo-output-2`… Dùng `--out` để đặt tên thư mục mới.
+- `demo.mp4` là video, `cover.jpg` là ảnh bìa, `preview.jpg` là bảng các cảnh, `quality.json` lưu thông số sau kiểm tra.
+- Giữ `shots/` và `timeline.json` nếu cần dựng lại khi website đã tắt. Sửa chú thích, thời lượng hoặc zoom trong `timeline.json` rồi chạy `npm start -- --render draft`. Lần xuất mới thay các tệp kết quả của thư mục đó.
+
+## Âm thanh ngoại tuyến
+
+Từ phiên bản 1.1, Web Demo mặc định tạo nhạc không lời và hiệu ứng, kể cả khi dựng lại từ ảnh cũ. Phần âm thanh dùng bộ tổng hợp chạy ngay trên máy, miễn phí, không cần tải mô hình, gọi API hay đăng nhập.
+
+1. Chụp các cảnh rồi chọn **Technology** (90 BPM), **Corporate** (108), **Cinematic** (76), **Lo-fi** (82) hoặc **Energetic** (128).
+2. Bấm **Giai điệu mới** để đổi bản nhạc và **Nghe thử** để nghe tối đa 12 giây. Mỗi lần chụp website sẽ có mã giai điệu riêng. Bản mẫu dùng mã cố định.
+3. Kéo riêng **Âm lượng nhạc** và **Âm lượng hiệu ứng**. Công cụ đặt tiếng nhấp chuột, gõ phím, chuyển cảnh và âm báo theo các thao tác đã chụp. Ảnh cũ có thể thiếu thông tin thao tác.
+4. Bật **Chuyển cảnh theo nhịp** để dịch các điểm cắt phù hợp mà vẫn giữ tổng thời lượng. Tính năng này chỉ áp dụng cho nhạc tự tạo. Bật **Tắt mọi âm thanh** để xuất video im lặng.
+
+Muốn dùng nhạc riêng, chọn **Tệp WAV hoặc MP3 của tôi** rồi chọn tệp bạn có quyền sử dụng. Tệp này thay phần nhạc tự tạo. Hai thanh âm lượng vẫn hoạt động. Khi mở phiên mới, bạn cần chọn lại tệp vì đường dẫn không được lưu.
 
 ```sh
 npm start -- --render draft --music technology --seed 42 --beat-sync
 npm start -- --render draft --music lofi --music-volume 45 --sfx-volume 25
 npm start -- --render draft --music off --sfx-volume 55
-npm start -- --render draft --audio "./loi-doc.wav" --sfx-volume 15
+npm start -- --render draft --audio "./nhac.wav" --sfx-volume 25
 npm start -- --render draft --silent
 ```
 
-Bạn có thể dùng tệp WAV hoặc MP3 có quyền sử dụng thay nhạc tự tạo. Khi chuyển sang `--audio`, mức mặc định là 100% âm lượng tệp và tắt hiệu ứng. Chỉ định lại tệp khi dựng lần sau. Xem thêm [cấu hình âm thanh](docs/scenarios.md#offline-audio).
+Khi dùng dòng lệnh, `--audio` mới mặc định giữ 100% âm lượng tệp và tắt hiệu ứng trừ khi bạn chỉ định mức riêng. Các thông số phối, điểm cắt và thời điểm phát hiệu ứng nằm trong `quality.json`.
 
-### Tệp kết quả
+## Dùng với Codex
 
-Mỗi lần chụp tạo thư mục mới như `web-demo-output`, `web-demo-output-2`. Dùng `--out` để đặt tên khác. Dựng lại sẽ thay các tệp đã xuất trong thư mục đó.
+Đặt thư mục dự án có `SKILL.md` vào `$CODEX_HOME/skills/web-demo` hoặc `~/.codex/skills/web-demo`. Trên Windows, đường dẫn mặc định là `%USERPROFILE%\.codex\skills\web-demo`. Chạy `npm ci` trong thư mục đó, mở phiên Codex mới ở dự án cần demo rồi thử yêu cầu sau.
 
-| Tệp | Nội dung |
-| --- | --- |
-| `demo.mp4` | Video hoàn chỉnh |
-| `cover.jpg`, `preview.jpg` | Ảnh bìa và bảng xem trước các cảnh |
-| `quality.json` | Thời lượng, định dạng, số khung hình và thông số âm thanh đã kiểm tra |
-| `timeline.json`, `shots/` | Chú thích, thời lượng, góc máy và ảnh chụp để chỉnh sửa |
+> $web-demo Tạo video 20 giây cho web ở http://localhost:5173. Dùng dữ liệu mẫu để tìm một sản phẩm và mở chi tiết. Xuất MP4 có chú thích tiếng Việt và ảnh bìa.
 
 ## Dữ liệu và xử lý lỗi
 
-Chế độ xem trước vẫn thao tác trên website. Hãy kiểm tra kịch bản, dùng dữ liệu mẫu, tránh mật khẩu hay token trong URL, chú thích và tệp JSON. Kiểm tra cả ảnh trước khi bấm nút. Dùng [masks và mocks](docs/scenarios.md) khi cần. Những yêu cầu chưa có phản hồi giả lập vẫn có thể đến máy chủ thật. Các tệp kết quả được lưu trên máy.
+Trình duyệt dùng phiên mới. Dùng trang thử nghiệm nếu cần đăng nhập. Cả chế độ xem trước cũng thực hiện các thao tác trong kịch bản, có thể gửi dữ liệu đến máy chủ thật. Kiểm tra kỹ các nút bấm, URL, tiêu đề, ảnh gốc và chú thích. Tránh ghi mật khẩu hoặc token vào kịch bản. Xem cách dùng `masks` và `mocks` trong [hướng dẫn](docs/scenarios.md).
 
-Nếu thiếu trình duyệt, chạy `npm run browser:install` hoặc đặt `WEB_DEMO_BROWSER` thành đường dẫn tới Chromium. Nếu thiếu thư viện, chạy lại `npm ci` trong thư mục skill. Có thể đặt `WEB_DEMO_FFMPEG` và `WEB_DEMO_FFPROBE` thành đường dẫn tới hai tệp thực thi. Nếu ảnh chụp quá sớm, thêm `waitFor` hoặc `delay`.
+Nếu thiếu trình duyệt, chạy `npm run browser:install` hoặc đặt `WEB_DEMO_BROWSER` thành đường dẫn đến Chromium. Nếu thiếu thư viện, chạy `npm ci` trên chính máy cần dùng. Có thể đặt `WEB_DEMO_FFMPEG` và `WEB_DEMO_FFPROBE` thành đường dẫn tới hai tệp thực thi trên máy. Nếu ảnh chụp quá sớm, thêm `waitFor` hoặc `delay`.
 
 Mã nguồn dùng [MIT](LICENSE). Phông chữ Plus Jakarta Sans giữ [giấy phép SIL OFL](assets/FONT-LICENSE.txt). Các thư viện và chương trình được npm cài đặt giữ giấy phép riêng.

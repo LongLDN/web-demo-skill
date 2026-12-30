@@ -6,7 +6,8 @@ const { check, loadJSON, validatePlan, validateStyle, readTimeline } = require('
 const { soundOptions } = require('./timing.cjs');
 
 const help = [
-  'Web Demo  |  Codex skill  |  Node 20+ and Chrome or Edge',
+  'Web Demo  |  Node 20+ and Chrome or Edge',
+  '  npm run studio                         Open the visual editor',
   '  npm start -- "http://localhost:5173"    Tour the page without clicking',
   '  npm start -- story.json                 Follow a scenario',
   '  npm run sample                          Try an offline example',
