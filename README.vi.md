@@ -1,5 +1,11 @@
 # Web Demo Skill 2.0
 
+Dùng chung một thư mục **web-demo** cho Antigravity, Claude Code và Codex. Đặt vào thư mục skills của công cụ hoặc yêu cầu agent đọc trực tiếp [SKILL.md](SKILL.md) theo đường dẫn tuyệt đối. Cần quyền chạy Node và trình duyệt cục bộ.
+
+> Dùng web-demo làm clip 35 giây bằng tiếng Việt cho dự án này. Chọn một luồng thật với dữ liệu mẫu, quay từ lúc nhập đến khi có kết quả, kiểm tra rồi xuất MP4 và ảnh bìa.
+
+Dùng `node scripts/cli.cjs story.json --product-reel --preview` để áp dụng phong cách video giới thiệu sản phẩm cho kịch bản của dự án. Dùng [Director](references/director/production.md) khi cần bản dọc hoặc SRT.
+
 [English](README.md) · [Hướng dẫn skill](SKILL.md) · [Kịch bản JSON](references/scenarios.md) · [Đóng góp](CONTRIBUTING.md) · [MIT](LICENSE)
 
 Dùng `$web-demo` trong Codex để tạo video MP4 Full HD từ một URL hoặc dự án trên máy. Skill lên kịch bản, chụp từng cảnh, kiểm tra hình và xuất video kèm ảnh bìa. Bạn có thể yêu cầu chú thích, chuyển động con trỏ, phóng to nội dung, nhạc nền và hiệu ứng âm thanh.

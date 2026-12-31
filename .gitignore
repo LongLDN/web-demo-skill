@@ -21,3 +21,6 @@ preview.jpg
 *.local.json
 *.tmp
 coverage/
+
+/local-archive/
+/studio-source/

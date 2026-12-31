@@ -1,5 +1,7 @@
 # Web Demo Skill 2.0
 
+Use the same **web-demo** folder with Antigravity, Claude Code and Codex. Install it in your agent’s skills directory or ask the agent to read [SKILL.md](SKILL.md) by absolute path. Allow local Node and browser execution. Capture your own scenario with `node scripts/cli.cjs story.json --product-reel --preview` for a short product reel. See [Director](references/director/production.md) for portrait and SRT output.
+
 [Tiếng Việt](README.vi.md) · [Skill instructions](SKILL.md) · [Scenario guide](references/scenarios.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 Ask Codex to turn a website or a local project into a 1080p MP4. The `$web-demo` skill plans the walkthrough, captures scenes in a fresh browser, checks the preview and exports the video and cover. It can add captions, cursor movements, zooms, music and sound effects.

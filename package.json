@@ -1,7 +1,7 @@
 {
   "name": "web-demo-skill",
   "version": "2.0.0",
-  "description": "A Codex skill and CLI for local website walkthroughs with camera moves, spotlight effects and offline sound",
+  "description": "An Antigravity, Claude Code and Codex skill and CLI for local website walkthroughs with camera moves, spotlight effects and offline sound",
   "license": "MIT",
   "keywords": ["website", "demo", "video", "playwright", "ffmpeg", "codex-skill"],
   "bin": { "web-demo": "./scripts/cli.cjs" },
@@ -12,7 +12,7 @@
     "start": "node scripts/cli.cjs",
     "browser:install": "playwright-core install chromium",
     "sample": "node scripts/cli.cjs --sample",
-    "test": "node --test tests/web-demo.test.cjs tests/audio.test.cjs tests/director.test.cjs"
+    "test": "node --test tests/web-demo.test.cjs tests/audio.test.cjs tests/director.test.cjs tests/reel.test.cjs"
   },
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "1.1.0",

@@ -6,7 +6,7 @@ const { check, loadJSON, validatePlan, validateStyle, readTimeline } = require('
 const { soundOptions } = require('./timing.cjs');
 
 const help = [
-  'Web Demo 2.0  |  Codex skill  |  Node 20+ and Chrome or Edge',
+  'Web Demo 2.0  |  Agent skill  |  Node 20+ and Chrome or Edge',
   '  npm start -- "http://localhost:5173"    Tour the page without clicking',
   '  npm start -- story.json                 Follow a scenario',
   '  npm run sample                          Try an offline example',
@@ -24,6 +24,7 @@ const help = [
   '  --silent         Export without an audio track',
   '  --audio FILE     Use a local WAV or MP3 instead of generated music',
   '  --render DIR     Read DIR/timeline.json and replace rendered outputs in DIR',
+  '  --product-reel   Apply product reel defaults to a new capture',
   '  --sample         Use the bundled offline site',
   '  --help           Show usage'
 ].join('\n');
@@ -73,9 +74,19 @@ function chooseSound(opts, saved, preview) {
   return soundOptions(sound);
 }
 
+function productReelDefaults(raw) {
+  return {
+    fps: 30, theme: 'aurora', ...raw,
+    sound: {
+      music: 'soft-tech', musicVolume: 70, sfxVolume: 34, seed: 17,
+      beatSync: !['off', 'custom'].includes(raw.sound?.music), ...raw.sound
+    }
+  };
+}
+
 async function main() {
   const { values: opts, positionals } = parseArgs({ allowPositionals: true, options: {
-    sample: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, preview: { type: 'boolean' },
+    'product-reel': { type: 'boolean' }, sample: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, preview: { type: 'boolean' },
     name: { type: 'string' }, out: { type: 'string' }, fps: { type: 'string' },
     music: { type: 'string' }, seed: { type: 'string' }, silent: { type: 'boolean' },
     'beat-sync': { type: 'boolean' }, 'sfx-volume': { type: 'string' }, 'music-volume': { type: 'string' },
@@ -100,6 +111,7 @@ async function main() {
   if (opts.name !== undefined) style.name = opts.name;
   if (opts.fps !== undefined) style.fps = Number(opts.fps);
   let dir, movie;
+  check(!(opts.render && opts['product-reel']), 'Use --product-reel on capture. Saved takes already include their style.');
   if (opts.render) {
     dir = path.resolve(opts.render);
     movie = readTimeline(dir);
@@ -109,7 +121,7 @@ async function main() {
   } else {
     const input = opts.sample ? path.join(__dirname, '../assets/sample.json') : positionals[0];
     const raw = /^https?:\/\//i.test(input) ? { url: input } : loadJSON(input);
-    const plan = validatePlan({ ...raw, ...style });
+    const plan = validatePlan({ ...(opts['product-reel'] ? productReelDefaults(raw) : raw), ...style });
     plan.sound = chooseSound(opts, plan.sound, opts.preview);
     dir = newDirectory(opts.out);
     console.log('Capturing into ' + dir);
@@ -118,7 +130,7 @@ async function main() {
   await require('./render.cjs').render(movie, dir, opts);
 }
 
-module.exports = { newDirectory, chooseSound };
+module.exports = { newDirectory, chooseSound, productReelDefaults };
 if (require.main === module) main().catch(err => {
   console.error('Web Demo  ' + (err.message || err));
   if (err.code === 'MODULE_NOT_FOUND') console.error('Run npm ci in the web-demo folder.');
