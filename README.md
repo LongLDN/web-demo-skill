@@ -1,12 +1,12 @@
-# Web Demo
+# Web Demo Studio
 
-[Tiếng Việt](README.vi.md) · [Scenario guide](docs/scenarios.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[Tiếng Việt](README.vi.md) · [Scenario guide](references/scenarios.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 Create a short MP4 walkthrough of a website from a URL. Review the captured scenes, edit captions and choose the timing before exporting. Use the desktop editor, automate a flow with JSON, or run the same tools as a Codex skill.
 
 ![Web Demo editor with a sample analytics dashboard, caption fields, color controls and an MP4 export button](docs/studio.png)
 
-Web Demo runs on your computer. No hosted account or AI key is needed. It uses Playwright to take screenshots, Canvas to animate them, and FFmpeg to export H.264 video at 1920 × 1080. Cursor motion and transitions are composed from stills. Live video, continuous web animations and page audio are outside this capture model.
+Web Demo runs on your computer. No hosted account or AI key is needed. It uses Playwright to take screenshots, Canvas to animate them, and FFmpeg to export H.264 video in three aspect ratios. Cursor motion and transitions are composed from stills. Live video, continuous web animations and page audio are outside this capture model.
 
 ## Make your first video
 
@@ -25,11 +25,26 @@ npm ci
 npm run studio
 ```
 
-1. Click **Try the offline example** or enter an HTTP(S) URL and click **Capture scenes**. Start your local development server first if using localhost.
-2. Click a scene number to preview it. Edit the caption and duration, then choose an accent color and 24, 30 or 60 fps. The editor supports English and Vietnamese.
-3. Click **Export MP4** and then **Open folder**. The export finishes after FFprobe checks the video format, frame count and duration.
+1. The editor opens a five-scene Grove Analytics example. Click **EN** for English. Press **Space** to play or pause, or drag on the time ruler to scrub.
+2. Choose **New project**, enter an HTTP(S) URL and select **Capture website**. Start a local development server first for localhost. Automatic mode scrolls and identifies headings and controls. To click or type, open **Scenario JSON**, paste or select a [reviewed script](references/scenarios.md) and check all actions before capture.
+3. Choose **Plan**. Try `Compare, blog, report` with Grove. List topics in priority order, separated by commas or lines. Use `-FAQ` or `skip contact` to exclude a topic. Offline suggestions match scene titles. Check unmatched requests and the proposed sequence before applying. The clock button distributes time in integer frames, weighting priority scenes more heavily. Each scene needs 1.5–60 seconds.
+4. Drag scenes on either track or list. Uncheck a scene to retain its source for later. **Add scene** reuses an existing capture or adds a title card. Edit captions, duration, transition and zoom in **Scene**. Scripted multi-step shots and keyframed cameras retain their camera paths. Full-screen shots hide captions in landscape. Use Ctrl+Z and Ctrl+Y outside text fields for up to 60 changes. Opening a project or picking a custom track resets history.
+5. Select **Video** for landscape (1920 × 1080), portrait (1080 × 1920) or square (1080 × 1080) at 24, 30 or 60 fps. Portrait combines the desktop capture with a detail panel that tracks each action. Choose a theme and accent. Adjust the mix under **Sound**. Preview playback is visual only above three minutes.
+6. **Save** keeps the sources and edits. Reopen saved projects with the folder icon next to **New project**. An orange dot beside the project name indicates unsaved edits. **Export MP4** saves the project and runs FFprobe verification before showing the video and output location.
 
-URL mode scans the page for headings and scrolls to up to five sections. It does not click buttons. A short page may yield only one scene. Use a [scenario](docs/scenarios.md) for an interaction such as search, opening a detail page or testing a filter.
+### Optional model integration
+
+The editor works offline after installation. For AI-assisted ordering and captions, copy [the model example](studio/models.example.json) to `studio.local.json` in the working directory. Set the default `model` to a provider/model pair, list models and update the base URL for a compatible Chat Completions server. OpenCode-style `provider` and `options` fields are also supported. Use HTTPS or a loopback server. The editor appends `/chat/completions`.
+
+Reference a credential with `"{env:STUDIO_API_KEY}"` and set the variable before launch. Alternatively, load JSON in **Plan → Optional AI model** and enter a key in the password field. Only the installed local config can resolve environment variables. Raw keys in JSON are rejected.
+
+Click **Read model list** and check the endpoint and model name. Only **Send to model** sends the brief and scene titles with formatting instructions. Screenshots and video stay on disk. Your provider may charge for usage. Inspect the proposed sequence before applying it. **Suggest offline** remains available if the model fails.
+
+## Continue in CapCut Desktop
+
+Choose **Video → Export for CapCut**. Studio saves your edits and creates a fresh media folder. Place the silent `video.mp4` and each available WAV track at zero. Music and effects are separate. Choose **Captions → Add Captions → Import file** for `captions.srt` and style the captions, including the end card. The video uses straight cuts and keeps the website, pointer and camera motion. Split at caption boundaries to reorder scenes. Keep the Studio project to adjust camera paths.
+
+CapCut requires [media import](https://www.capcut.com/help/how-to-export-pro-project) and [caption import](https://www.capcut.com/help/how-to-import-subtitles) for this workflow.
 
 ## Command line
 
@@ -46,11 +61,11 @@ The third command expects your own `story.json`. It executes the browser actions
 
 ### Offline audio
 
-Web Demo 1.1 generates instrumental music and interface effects by default, including when rendering older captures. The synthesizer runs in Node.js with no API key, audio downloads or paid service. Music is composed from local oscillators, percussion patterns and a repeatable variation number. The sample uses a fixed variation. A new website capture gets its own variation.
+Web Demo Studio generates instrumental music and interface effects by default, including when rendering older captures. The synthesizer runs in Node.js with no API key, audio downloads or paid service. Music is composed from local oscillators, percussion patterns and a repeatable variation number. The sample uses a fixed variation. A new website capture gets its own variation.
 
-After capture, choose **Technology** (90 BPM), **Corporate** (108), **Cinematic** (76), **Lo-fi** (82) or **Energetic** (128). Click **New melody** for another variation. **Preview audio** plays up to 12 seconds. Adjust music and effects independently or choose **Mute all** to omit the audio stream.
+After capture, choose **Soft Tech** (90 BPM), **Technology** (90 BPM), **Corporate** (108), **Cinematic** (76), **Lo-fi** (82), **Energetic** (128), **Drift** (68) or **Bounce** (116). Click **New melody** for another variation. **Listen** plays up to 12 seconds. Adjust music and effects independently or select **No music** and set effects to 0% to omit the audio stream.
 
-**Sync cuts to the beat** moves eligible scene boundaries to nearby beats, preserving total frames. It works with generated music only. Transitions get short sweeps. Captured clicks, fills and key presses get timed effects. Confirmation sounds mark results. Older captures may lack action details.
+**Cut to beat** moves eligible scene boundaries to nearby beats, preserving total frames. It works with generated music only. Transitions get short sweeps. Captured clicks, fills and key presses get timed effects. Confirmation sounds mark results. Older captures may lack action details.
 
 ```sh
 npm start -- --render draft --music technology --seed 42 --beat-sync
@@ -60,11 +75,11 @@ npm start -- --render draft --audio "./narration.wav" --sfx-volume 15
 npm start -- --render draft --silent
 ```
 
-To use your own audio, select **My WAV or MP3** in Studio. The file replaces the generated music. A new CLI `--audio` override starts at 100% with effects off unless you set the levels. Studio uses both slider values. The source path is never stored in the timeline. Select the file again when re-rendering outside the current session. See [scenario audio settings](docs/scenarios.md#offline-audio) for exact defaults.
+To use your own audio, select **WAV / MP3** in Studio. The file replaces the generated music. A new CLI `--audio` override starts at 100% with effects off unless you set the levels. Studio uses both slider values. The source path is never stored in the timeline. Select the file again when re-rendering outside the current session. See [scenario audio settings](references/scenarios.md#offline-sound) for exact defaults.
 
 ### Output files
 
-A new capture gets a new directory under the working folder, starting with `web-demo-output`, then `web-demo-output-2`, and so on. Use `--out` to choose another new directory. Exporting again in the same take replaces its rendered files.
+A new capture gets a new directory under the working folder, starting with `web-demo-output`, then `web-demo-output-2`, and so on. Use `--out` to choose another new directory. Portrait files use the prefix `tall-` and square files use `square-`. Re-exporting the same aspect replaces its rendered files. Keep all source and project files together.
 
 | File | Purpose |
 | --- | --- |
@@ -72,6 +87,7 @@ A new capture gets a new directory under the working folder, starting with `web-
 | `cover.jpg`, `preview.jpg` | Cover and a contact sheet of the scenes |
 | `quality.json` | Verified duration, size, codecs and frame count |
 | `timeline.json`, `shots/` | Captions, timing, camera positions and original screenshots for editing |
+| `project.json`, `sources.json` | Studio edits, brief, hidden scenes and original scene definitions |
 
 ## Use as a Codex skill
 
@@ -83,7 +99,7 @@ Place this repository in `$CODEX_HOME/skills/web-demo` or `~/.codex/skills/web-d
 
 ## Capture responsibly
 
-The editor runs in a separate browser window. The website opens in a fresh profile and can make real network requests. Web Demo writes screenshots and video to disk and has no upload step. Review the title, headings, captions and all screenshots before sharing. For private apps, use a demo instance with sample data, [masks and mock responses](docs/scenarios.md). Avoid putting tokens, passwords or personal details in URLs and scenarios. Only run scenarios you have reviewed, including in preview mode.
+The editor runs in a separate browser window. The website opens in a fresh profile and can make real network requests. Web Demo writes screenshots and video to disk on your machine. Only use optional model requests with titles and briefs you can share. Review the title, headings, captions and all screenshots before sharing. For private apps, use a demo instance with sample data, [masks and mock responses](references/scenarios.md). Avoid putting tokens, passwords or personal details in URLs and scenarios. Only run scenarios you have reviewed, including in preview mode.
 
 ## Troubleshooting
 

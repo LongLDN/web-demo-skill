@@ -35,7 +35,8 @@ function writeMix(plan, seconds, input, dir) {
   const custom = plan.sound.music === 'custom' && plan.sound.musicVolume;
   const raw = path.join(dir, 'track.pcm');
   const trackFrames = custom ? Math.min(frames, decode(input, raw, seconds)) : frames;
-  const fade = Math.min(trackFrames / 3, HZ * 1.2);
+  const soft = plan.sound.music === 'soft-tech';
+  const fade = Math.min(trackFrames / 3, HZ * (soft ? 2.7 : 1.2));
   const mix = mixer(plan, seconds);
   let src, dst;
   try {
@@ -55,7 +56,7 @@ function writeMix(plan, seconds, input, dir) {
       for (let i = 0; i < size; i++) {
         const pos = offset + i;
         const tail = Math.max(0, Math.min(1, (trackFrames - 1 - pos) / fade));
-        const gain = Math.min(1, pos / (HZ * .012)) * Math.sin(tail * Math.PI / 2);
+        const gain = Math.min(1, pos / (HZ * (soft ? .18 : .012))) * Math.sin(tail * Math.PI / 2);
         const fxGain = Math.min(1, (frames - 1 - pos) / (HZ * .04));
         for (let ch = 0; ch < 2; ch++) {
           const j = i * 2 + ch;

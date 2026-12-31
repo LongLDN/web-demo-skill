@@ -14,6 +14,10 @@ Thumbs.db
 *.mp3
 shots/
 timeline.json
+!assets/starter/shots/
+!assets/starter/timeline.json
+project.json
+sources.json
 quality.json
 cover.jpg
 preview.jpg

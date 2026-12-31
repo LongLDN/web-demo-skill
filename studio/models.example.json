@@ -1,0 +1,33 @@
+{
+  "model": "local/my-model",
+  "providers": {
+    "local": {
+      "name": "Local",
+      "settings": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      },
+      "models": {
+        "my-model": {
+          "name": "My local model"
+        }
+      }
+    },
+    "cloud": {
+      "name": "OpenAI compatible",
+      "settings": {
+        "baseURL": "https://api.example.com/v1",
+        "apiKey": "{env:STUDIO_API_KEY}"
+      },
+      "models": {
+        "small": {
+          "name": "Small",
+          "modelID": "my-model-id"
+        },
+        "large": {
+          "name": "Large",
+          "modelID": "my-large-model-id"
+        }
+      }
+    }
+  }
+}

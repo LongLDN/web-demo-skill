@@ -10,7 +10,6 @@ const { once } = require('node:events');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { loadJSON, validatePlan, readTimeline, shotPath } = require('../scripts/config.cjs');
 const { capture } = require('../scripts/capture.cjs');
-const { launchStudio } = require('../scripts/studio.cjs');
 
 const url = 'http://localhost:5173/';
 test('reject bad or ambiguous steps before browser actions', () => {
@@ -44,14 +43,17 @@ test('offline scenario captures interactions and keeps the focused table inside 
   const plan = validatePlan(loadJSON(path.join(__dirname, '../assets/sample.json')));
   await capture(plan, dir, true);
   const movie = readTimeline(dir);
-  assert.equal(movie.scenes.length, 4);
+  assert.equal(movie.scenes.length, 5);
   assert.ok(movie.scenes[1].pointer[0] > .7);
   assert.ok(movie.scenes[2].zoom > 1 && movie.scenes[2].zoom < 1.2);
-  assert.equal(movie.scenes[3].zoom, 1.45);
-  assert.equal(movie.scenes[3].shot, 7);
-  assert.equal(movie.scenes[2].action, 'fill');
-  assert.equal(movie.scenes[2].keys, 4);
+  assert.equal(movie.scenes[3].zoom, 1);
+  assert.equal(movie.scenes[3].shot, 10);
+  assert.equal(movie.scenes[2].action, 'type');
+  assert.equal(movie.scenes[2].typing.length, 4);
   assert.equal(movie.scenes[3].confirm, true);
+  assert.ok(movie.scenes[3].region[2] > .25);
+  assert.equal(movie.scenes[4].kind, 'outro');
+  assert.ok(!movie.scenes[4].shot);
   const raw = fs.readFileSync(path.join(dir, 'timeline.json'), 'utf8');
   assert.ok(!raw.includes('/stats') && !raw.includes('sample.invalid'));
   movie.scenes[0].shot = '../bad-path';
@@ -107,64 +109,32 @@ test('mask sensitive pixels, run a recipe and export from saved captures after s
   assert.equal(loadJSON(path.join(dir, 'quality.json')).audio, null);
 });
 
-test('Studio previews, edits and exports a local tour in both languages', async t => {
+test('skill CLI previews a sample and renders a revised take offline from the project folder', async t => {
   const root = tempDir(t);
-  const errors = [];
-  const { browser, page } = await launchStudio({ headless: true, root });
-  page.on('pageerror', e => errors.push(e.message));
-  page.setDefaultTimeout(60000);
-  try {
-    await page.selectOption('#lang', 'en');
-    assert.ok(await page.isDisabled('#export'));
-    assert.ok(await page.locator('#preview').evaluate(el => el.naturalWidth > 0));
-    await page.setViewportSize({ width: 390, height: 820 });
-    assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
-    await page.setViewportSize({ width: 1220, height: 780 });
-    await page.selectOption('#lang', 'vi');
-    await page.click('#sample');
-    await page.waitForSelector('#preview[src^="data:image/jpeg"]');
-    assert.equal(await page.locator('.scene').count(), 4);
-    await page.selectOption('#music', 'lofi');
-    await page.check('#beatSync');
-    await page.click('#shuffle');
-    await page.click('#listen');
-    await page.waitForFunction(() => document.querySelector('#player').readyState > 0);
-    assert.equal(await page.locator('#player').evaluate(el => el.duration), 12);
-    const localTrack = await page.locator('#player').evaluate(el => el.src.split(',')[1]);
-    await page.selectOption('#music', 'custom');
-    assert.ok(await page.isHidden('#player'));
-    await page.setInputFiles('#track', { name: 'local demo.wav', mimeType: 'audio/wav', buffer: Buffer.from(localTrack, 'base64') });
-    await page.click('#listen');
-    await page.waitForFunction(() => document.querySelector('#player').readyState > 0 && !document.querySelector('#player').hidden);
-    await page.check('#mute');
-    assert.ok(await page.isDisabled('#listen'));
-    await page.uncheck('#mute');
-    await page.selectOption('#music', 'technology');
-    await page.locator('.scene input').first().fill('Kiểm tra dữ liệu');
-    await page.fill('#name', 'Demo');
-    await page.selectOption('#fps', '24');
-    for (const control of await page.locator('.scene input[type=number]').all()) await control.fill('1.5');
-    await page.locator('[data-color="#8cb9ff"]').click();
-    await page.selectOption('#lang', 'en');
-    await page.fill('#url', 'https://new.invalid');
-    assert.ok(await page.isDisabled('#export'));
-    await page.fill('#url', '');
-    await page.click('#export');
-    await page.waitForFunction(() => document.getElementById('status').textContent.includes('demo.mp4') ||
-      document.getElementById('status').classList.contains('error'));
-    assert.match(await page.innerText('#status'), /Video saved/);
-    const dir = path.join(root, 'web-demo-output');
-    const movie = readTimeline(dir);
-    assert.equal(movie.name, 'Demo');
-    assert.equal(movie.accent, '#8cb9ff');
-    assert.equal(movie.scenes[0].caption, 'Kiểm tra dữ liệu');
-    const quality = loadJSON(path.join(dir, 'quality.json'));
-    assert.equal(quality.frames, 144);
-    assert.equal(quality.audio, 'aac');
-    assert.equal(quality.mix.bpm, 90);
-    assert.equal(movie.sound.beatSync, true);
-    assert.equal(movie.sound.seed, quality.mix.seed);
-    assert.ok(!JSON.stringify(movie).includes('local demo.wav'));
-    assert.deepEqual(errors, []);
-  } finally { await browser.close(); }
+  const cli = path.join(__dirname, '../scripts/cli.cjs');
+  const dir = path.join(root, 'My Demo');
+  const run = (args, env = process.env) => execFile(process.execPath, [cli, ...args],
+    { cwd: root, windowsHide: true, env });
+
+  await run(['--sample', '--out', 'My Demo', '--preview', '--seed', '42', '--beat-sync']);
+  assert.ok(fs.existsSync(path.join(dir, 'preview.jpg')));
+  assert.ok(!fs.existsSync(path.join(dir, 'demo.mp4')));
+  const movie = readTimeline(dir);
+  assert.equal(movie.sound.seed, 42);
+  assert.equal(movie.sound.beatSync, true);
+  movie.scenes[0].caption = 'Kiểm tra dữ liệu';
+  for (const scene of movie.scenes) scene.seconds = 1.5;
+  fs.writeFileSync(path.join(dir, 'timeline.json'), JSON.stringify(movie));
+
+  await run(['--render', 'My Demo', '--fps', '24'], { ...process.env, WEB_DEMO_BROWSER: 'absent' });
+  const report = loadJSON(path.join(dir, 'quality.json'));
+  assert.equal(report.frames, movie.scenes.length * 36);
+  assert.equal(report.audio, 'aac');
+  assert.equal(report.mix.music, 'soft-tech');
+  assert.equal(report.mix.bpm, 90);
+  assert.equal(report.mix.seed, 42);
+  assert.equal(report.mix.cues.filter(cue => cue.type === 'key').length, movie.scenes[2].typing.length);
+  assert.ok(report.mix.cues.some(cue => cue.type === 'click'));
+  assert.equal(readTimeline(dir).scenes[0].caption, 'Kiểm tra dữ liệu');
+  assert.deepEqual(fs.readdirSync(root), ['My Demo']);
 });

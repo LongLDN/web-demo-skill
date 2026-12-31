@@ -1,98 +1,86 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Web Demo</title>
-  <link rel="stylesheet" href="/app.css">
-  <script src="/app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Demo Studio</title>
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/app.css">
+<script src="/story.js" defer></script>
+<script src="/app.js" defer></script>
 </head>
 <body>
-  <header><div class="wrap bar">
-    <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="11" fill="#5343e1"/><path d="M9 10v16M15 10l13 8-13 8z" stroke="white" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="white"/>
-    </svg>Web Demo</div>
-    <span class="local" data-t="local"></span>
-    <select id="lang" aria-label="Language / Ngôn ngữ"><option value="en">English</option><option value="vi">Tiếng Việt</option></select>
-  </div></header>
-  <main class="wrap">
-    <h1 data-t="title"></h1>
-    <div class="workspace">
-      <section class="settings panel">
-        <form id="capture">
-          <label for="url" data-t="url"></label>
-          <input type="url" id="url" placeholder="https://example.com" autocomplete="off" required>
-          <p class="hint" data-t="hint"></p>
-          <button class="primary" id="captureButton"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 7.5h.1M10 7.5h.1"/></svg><span data-t="capture"></span></button>
-          <button type="button" class="link" id="sample" data-t="sample"></button>
-        </form>
-        <fieldset id="options">
-          <label for="name" data-t="name"></label>
-          <input id="name" data-placeholder="auto" maxlength="80">
-          <div class="settingsRow">
-            <div><label for="accent" data-t="color"></label>
-              <div class="palette">
-                <button aria-label="Mint" data-color="#8aebc9"></button>
-                <button aria-label="Blue" data-color="#8cb9ff"></button>
-                <button aria-label="Lilac" data-color="#c2a8ff"></button>
-                <button aria-label="Orange" data-color="#ffb675"></button>
-                <input type="color" id="accent" value="#8aebc9">
-              </div>
-            </div>
-            <div><label for="fps" data-t="fps"></label>
-              <select id="fps"><option>24</option><option selected>30</option><option>60</option></select>
-            </div>
-          </div>
-        </fieldset>
-      </section>
-      <section class="viewer panel">
-        <div class="row"><h2 id="viewTitle" data-t="example"></h2><span class="spec">MP4 · 1920 × 1080</span></div>
-        <div class="frame"><img id="preview" src="/example.jpg" alt="Grove Analytics"></div>
-        <div class="row controls">
-          <span id="duration" class="spec"></span>
-          <button id="folder" hidden data-t="folder"></button>
-          <button id="export" class="primary" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-t="export"></span></button>
-        </div>
-      </section>
+<header>
+  <div class="brand"><img src="/logo.svg" width="38" alt="">Web Demo <small>STUDIO</small></div>
+  <div class="project"><input id="name" disabled maxlength="60" data-label="Project name|Tên dự án"><i data-icon="edit"></i></div>
+  <div class="row actions" inert>
+    <div class="row history"><button id="undo" class="bare" data-icon="undo" data-label="Undo (Ctrl+Z)|Hoàn tác (Ctrl+Z)"></button>
+    <button id="redo" class="bare" data-icon="redo" data-label="Redo (Ctrl+Y)|Làm lại (Ctrl+Y)"></button></div>
+    <button id="lang" class="bare">VI</button>
+    <button id="help" class="bare" data-icon="help" data-label="Quick guide|Hướng dẫn"></button>
+    <button id="save" data-icon="save" data-label="Save project|Lưu dự án"><span data-t="Save|Lưu"></span></button>
+    <button id="export" class="primary" data-icon="export"><span data-t="Export MP4|Xuất MP4"></span></button>
+  </div>
+</header>
+<main inert>
+  <aside class="board">
+    <div class="newrow">
+      <button id="new" disabled data-icon="plus"><span data-t="New project|Dự án mới"></span></button>
+      <button id="open" data-icon="folder" data-label="Open saved project|Mở dự án đã lưu"></button>
     </div>
-    <div id="status" role="status" aria-live="polite"></div>
-    <section class="sound panel">
-      <div class="row">
-        <h2 data-t="sound"></h2>
-        <label class="toggle"><input type="checkbox" id="mute"><span data-t="mute"></span></label>
+    <div class="row between"><h2><span data-t="Storyboard|Kịch bản"></span> <small id="count"></small></h2>
+    <button class="tint" id="plan" data-icon="star"><span data-t="Plan|Gợi ý"></span></button></div>
+    <div id="scenes"></div>
+    <button class="dashed" id="add" data-icon="plus"><span data-t="Add scene|Thêm cảnh"></span></button>
+  </aside>
+  <section class="desk">
+    <div id="viewer">
+      <div class="row between previewhead">
+        <h2><i class="dot"></i><span data-t="Preview|Xem trước"></span></h2>
+        <div class="row"><span id="resolution"></span><button id="expand" data-icon="expand" class="bare" data-label="Full screen|Toàn màn hình"></button></div>
       </div>
-      <div class="sound-grid">
-        <div>
-          <label for="music" data-t="music"></label>
-          <select id="music">
-            <option value="technology">Technology · 90 BPM</option>
-            <option value="corporate">Corporate · 108 BPM</option>
-            <option value="cinematic">Cinematic · 76 BPM</option>
-            <option value="lofi">Lo-fi · 82 BPM</option>
-            <option value="energetic">Energetic · 128 BPM</option>
-            <option value="custom" data-t="custom"></option>
-            <option value="off" data-t="off"></option>
-          </select>
-          <input type="file" id="track" accept=".wav,.mp3" aria-label="WAV / MP3" hidden>
+      <div class="screen"><img id="image" alt=""><div id="problem" hidden role="alert"></div></div>
+      <div class="transport">
+        <div id="time"></div>
+        <div class="row">
+          <button id="prev" class="bare" data-icon="prev" data-label="Previous scene|Cảnh trước"></button>
+          <button id="play" class="primary" data-label="Play or pause|Phát hoặc tạm dừng"></button>
+          <button id="next" class="bare" data-icon="next" data-label="Next scene|Cảnh sau"></button>
         </div>
-        <div><label for="musicVolume"><span data-t="musicVolume"></span><output id="musicLevel"></output></label>
-          <input type="range" min="0" max="100" value="65" id="musicVolume"></div>
-        <div><label for="sfxVolume"><span data-t="sfxVolume"></span><output id="sfxLevel"></output></label>
-          <input type="range" min="0" max="100" value="55" id="sfxVolume"></div>
+        <button id="listen" class="bare" data-icon="head"><span data-t="Listen|Nghe thử"></span></button>
       </div>
-      <div class="sound-tools">
-        <label class="toggle"><input type="checkbox" id="beatSync"><span data-t="beatSync"></span></label>
-        <button id="shuffle" data-t="shuffle"></button>
-        <button id="listen" data-t="listen" disabled></button>
-        <audio id="player" controls hidden></audio>
+    </div>
+    <section class="timeline">
+      <div class="row between">
+        <h2 data-t="Timeline|Dòng thời gian"></h2>
+        <button id="duration" data-icon="clock"></button>
       </div>
-      <p class="hint" id="soundHint" data-t="soundHint"></p>
+      <div class="tracks">
+        <div id="ruler"></div><div id="clips"></div>
+        <button id="mix"></button><div id="needle"></div>
+        <input id="seek" class="seek" type="range" min="0" max="100" step="0.01" value="0" data-label="Seek preview|Tua xem trước">
+      </div>
     </section>
-    <section class="editor panel" id="editor" hidden>
-      <div class="row"><h2 data-t="scenes"></h2><span class="spec" data-t="edit"></span></div>
-      <div id="list"></div>
-    </section>
-    <footer data-t="privacy"></footer>
-  </main>
-</body>
-</html>
+  </section>
+  <aside class="inspector">
+    <nav id="tabs">
+      <button data-tab="scene" data-icon="scene"><span data-t="Scene|Cảnh"></span></button>
+      <button data-tab="video" data-icon="sliders"><span data-t="Video|Video"></span></button>
+      <button data-tab="sound" data-icon="music"><span data-t="Sound|Âm thanh"></span></button>
+    </nav>
+    <div class="pane" id="scene"></div>
+    <div class="pane" id="video" hidden></div>
+    <div class="pane" id="sound" hidden>
+      <h2 data-t="Soundtrack|Nhạc nền"></h2>
+      <div id="styles"></div>
+      <input id="track" type="file" accept=".wav,.mp3" hidden>
+      <button class="wide" id="audition" data-icon="head"><span data-t="Listen · 12 s|Nghe thử · 12 giây"></span></button>
+      <div id="levels"></div>
+    </div>
+  </aside>
+</main>
+<dialog id="modal"><div class="row between"><h1 id="title"></h1><button id="close" class="bare" data-icon="close" data-label="Close|Đóng"></button></div><div id="body"></div></dialog>
+<dialog id="busy"><img src="/logo.svg" width="44" alt=""><h2 id="task"></h2><progress></progress></dialog>
+<div id="toast" role="status" hidden></div>
+<audio id="player"></audio>
+</body></html>
