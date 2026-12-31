@@ -103,7 +103,8 @@ async function capture(plan, dir, sample = false, progress = () => {}, setup) {
       viewport, deviceScaleFactor: 2, reducedMotion: 'reduce', serviceWorkers: 'block', acceptDownloads: false
     });
     const origin = new URL(plan.url).origin;
-    if (sample || Object.keys(plan.mocks).length) {
+    if (plan.autoMock) await require('./auto-mock.cjs').isolate(context, plan);
+    else if (sample || Object.keys(plan.mocks).length) {
       await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin && Object.hasOwn(plan.mocks, url.pathname)) {

@@ -1,5 +1,7 @@
 # Web Demo Skill 2.0
 
+For project demos the agent reads local frontend contracts and generates [synthetic data](references/auto-mock.md). Both capture workflows support offline `autoMock` with a static frontend. Live URLs and legacy `mocks` can still contact a backend.
+
 Use the same **web-demo** folder with Antigravity, Claude Code and Codex. Install it in your agent’s skills directory or ask the agent to read [SKILL.md](SKILL.md) by absolute path. Allow local Node and browser execution. Capture your own scenario with `node scripts/cli.cjs story.json --product-reel --preview` for a short product reel. See [Director](references/director/production.md) for portrait and SRT output.
 
 [Tiếng Việt](README.vi.md) · [Skill instructions](SKILL.md) · [Scenario guide](references/scenarios.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)

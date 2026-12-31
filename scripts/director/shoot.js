@@ -1,4 +1,4 @@
-// Standalone script. Only read the requested plan or scout URL. No persisted login state.
+// Capture a reviewed plan or scout a URL without persisted login state.
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
@@ -54,6 +54,8 @@ async function box(target) {
 }
 async function run(args){
   const scan=args[0]==='scout',dir=args[0],plan=scan?{url:args[1],masks:args.slice(3)}:read(path.join(dir,'plan.json'));
+  const { validateMock, isolate } = require('../auto-mock.cjs');
+  validateMock(plan);
   const url=new URL(plan.url);
   check(['http:','https:'].includes(url.protocol)&&!url.username&&!url.password,'Use a credential-free HTTP(S) test URL');
   if(scan)check(args[2]&&!fs.existsSync(args[2]),'Supply a new inventory filename');
@@ -65,6 +67,7 @@ async function run(args){
   try{
     const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:scan?1:2,
       reducedMotion:'reduce',serviceWorkers:'block',acceptDownloads:false});
+    if (plan.autoMock) await isolate(ctx, plan);
     const page=await ctx.newPage();
     page.setDefaultTimeout(10000);
     const selectors=['input[type=password]',...plan.masks];

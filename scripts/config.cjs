@@ -35,9 +35,10 @@ function validateScene(scene, label) {
   if (scene.zoom !== undefined) range(scene.zoom, 1, 2.5, label + ' zoom');
 }
 function validatePlan(obj) {
-  only(obj, ['url', 'name', 'fps', 'accent', 'masks', 'mocks', 'scenes', 'sound', 'theme'], 'Scenario');
+  only(obj, ['url', 'name', 'fps', 'accent', 'masks', 'mocks', 'autoMock', 'scenes', 'sound', 'theme'], 'Scenario');
   const plan = { fps: 30, accent: '#68e0c1', masks: [], mocks: {}, ...obj };
   plan.url = webURL(plan.url);
+  require('./auto-mock.cjs').validateMock(plan);
   const explicitSeed = plan.sound?.seed !== undefined;
   plan.sound = soundOptions(plan.sound);
   if (!explicitSeed) plan.sound.seed = 1 + Math.floor(Math.random() * 999999);

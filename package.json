@@ -12,7 +12,7 @@
     "start": "node scripts/cli.cjs",
     "browser:install": "playwright-core install chromium",
     "sample": "node scripts/cli.cjs --sample",
-    "test": "node --test tests/web-demo.test.cjs tests/audio.test.cjs tests/director.test.cjs tests/reel.test.cjs"
+    "test": "node --test tests/web-demo.test.cjs tests/audio.test.cjs tests/director.test.cjs tests/reel.test.cjs tests/auto-mock.test.cjs"
   },
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "1.1.0",

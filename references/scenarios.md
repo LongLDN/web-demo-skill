@@ -43,6 +43,7 @@ A scenario is a UTF-8 JSON object. Start with a fresh, safe demo page. Inspect t
 - `url` must use HTTP or HTTPS without embedded credentials. Optional `name` defaults to the first page title or hostname. Use a safe public name. Themes are `midnight` (default), `paper` and `aurora`. Use six-digit hex for `accent`. Choose 24, 30 (default) or 60 fps.
 - Without `scenes`, the browser visits up to five sections using visible page headings and scroll positions. It does not click. Short pages may yield one view.
 - `masks` contains CSS selectors to cover on every capture. Password inputs are covered by default. Never put real tokens in scenarios. A mask covers matching elements, but other parts of the page may repeat the data.
+- Use [autoMock](auto-mock.md) for project-specific synthetic data in an offline browser. Do not combine it with legacy `mocks`.
 - `mocks` maps same-origin paths to JSON responses, for example `{"/api/items":[{"title":"Demo"}]}`. Paths ignore queries and apply to every HTTP method. Other requests still reach the site. Only `--sample` uses the built-in offline HTML file and blocks unmatched requests. Sites with login or stateful APIs may need a project-local fixture server.
 
 ## Scenes and steps

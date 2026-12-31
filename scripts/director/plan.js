@@ -7,6 +7,7 @@ const bpm = {'soft-tech':90, technology:90, corporate:108, cinematic:76, lofi:82
 function check(ok,msg) { if (!ok) throw Error(msg); }
 function clean(s) {return String(s).replace(/\s+/g,' ').trim();}
 function compile(brief) {
+  require('../auto-mock.cjs').validateMock(brief);
   const {duration=35, fps=30, scenes, must=[], avoid=[], mode='launch'}=brief;
   check([24,30,60].includes(fps) && Number.isFinite(duration) && duration>=3 && duration<=180,'Choose 3–180 seconds and 24/30/60 fps');
   check(['launch','tutorial','proof'].includes(mode),'Choose launch, tutorial or proof');
@@ -89,7 +90,9 @@ function compile(brief) {
     frame+=s.frames;
   }
   if(!shots.some(s=>s.role==='proof')) warnings.push('No proof shot selected. Check the promised outcome.');
-  return {name,mode,url:brief.url,masks:brief.masks || [],accent,fps,count:frame,duration:frame/fps,
+  return {name,mode,url:brief.url,
+    ...(brief.autoMock ? { autoMock: brief.autoMock } : {}),
+    masks:brief.masks || [],accent,fps,count:frame,duration:frame/fps,
     sound,bpm:bpm[sound.music],cues,shots,warnings,omitted:candidates.filter(s=>!keep.has(s.id)).map(s=>({id:s.id,reason:reasons.get(s.id)}))};
 }
 

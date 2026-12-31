@@ -2,6 +2,8 @@
 
 Run from the project folder after installing dependencies in the skill root. Use a fresh output folder. Replace <skill> with its absolute path.
 
+For project data, [generate offline fixtures](../auto-mock.md) in the brief. Skip the live scout command below. Run the planner and capture from the same project folder.
+
 ## Discover and plan
 
 ```sh

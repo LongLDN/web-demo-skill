@@ -1,5 +1,7 @@
 # Web Demo Skill 2.0
 
+Khi quay dự án, agent đọc cấu trúc dữ liệu trong mã nguồn và tự tạo [dữ liệu giả](references/auto-mock.md). Cả hai luồng quay đều hỗ trợ `autoMock` ngoại tuyến với bản build giao diện tĩnh. Chế độ URL trực tiếp và `mocks` cũ vẫn có thể gọi máy chủ.
+
 Dùng chung một thư mục **web-demo** cho Antigravity, Claude Code và Codex. Đặt vào thư mục skills của công cụ hoặc yêu cầu agent đọc trực tiếp [SKILL.md](SKILL.md) theo đường dẫn tuyệt đối. Cần quyền chạy Node và trình duyệt cục bộ.
 
 > Dùng web-demo làm clip 35 giây bằng tiếng Việt cho dự án này. Chọn một luồng thật với dữ liệu mẫu, quay từ lúc nhập đến khi có kết quả, kiểm tra rồi xuất MP4 và ảnh bìa.
